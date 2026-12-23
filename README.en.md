@@ -1,5 +1,12 @@
 # FirosBot · Drive a ROS 2 mapping robot from your phone
 
+[![ROS 2 Humble](https://img.shields.io/badge/ROS_2-Humble-22314E?style=flat&logo=ros&logoColor=white)](ros2_ws/README.md)
+[![RDK X5](https://img.shields.io/badge/RDK-X5-005AA7?style=flat)](docs/setup.md)
+[![STM32F427 · FreeRTOS](https://img.shields.io/badge/STM32F427-FreeRTOS-075985?style=flat&logo=stmicroelectronics&logoColor=white)](stm32_firmware/README.md)
+[![Android · Bluetooth](https://img.shields.io/badge/Android-Bluetooth-166534?style=flat&logo=android&logoColor=white)](android_app/README.md)
+[![YDLIDAR X2](https://img.shields.io/badge/YDLIDAR-X2-B45309?style=flat)](hardware/README.md)
+[![SLAM Toolbox](https://img.shields.io/badge/SLAM-Toolbox-6B46A1?style=flat)](ros2_ws/src/firos_lidar_bridge)
+
 Drive a differential-drive robot over Bluetooth and build a 2D occupancy map on an RDK X5. The SlamCar Android app controls motion and mapping. When you save a map, the app waits for confirmation from the X5.
 
 [中文首页](README.md) · [Wiring](hardware/README.md) · [Setup](docs/setup.md) · [Protocol](docs/protocol.md)

@@ -1,5 +1,12 @@
 # FirosBot · 手机遥控的 ROS 2 激光建图小车
 
+[![ROS 2 Humble](https://img.shields.io/badge/ROS_2-Humble-22314E?style=flat&logo=ros&logoColor=white)](ros2_ws/README.md)
+[![RDK X5](https://img.shields.io/badge/RDK-X5-005AA7?style=flat)](docs/setup.md)
+[![STM32F427 · FreeRTOS](https://img.shields.io/badge/STM32F427-FreeRTOS-075985?style=flat&logo=stmicroelectronics&logoColor=white)](stm32_firmware/README.md)
+[![Android · Bluetooth](https://img.shields.io/badge/Android-Bluetooth-166534?style=flat&logo=android&logoColor=white)](android_app/README.md)
+[![YDLIDAR X2](https://img.shields.io/badge/YDLIDAR-X2-B45309?style=flat)](hardware/README.md)
+[![SLAM Toolbox](https://img.shields.io/badge/SLAM-Toolbox-6B46A1?style=flat)](ros2_ws/src/firos_lidar_bridge)
+
 **用手机开车，用车上的 RDK X5 建图。** 连接蓝牙后，在同一个 Android 应用里操作摇杆、暂停扫描数据的录入、继续建图，最后把地图保存到车上。X5 会把保存结果一路传回手机。
 
 [体验模拟遥控](#先试遥控器) · [搭建实车](docs/setup.md) · [硬件接线](hardware/README.md) · [通信协议](docs/protocol.md) · [English](README.en.md)
