@@ -27,6 +27,6 @@ python3 -m unittest discover -s test
 
 本次整理保留各组件的版权和许可声明，没有给整个仓库新设统一许可证。
 
-- 固件附带 [CMSIS](../firmware/Drivers/CMSIS/LICENSE.txt)、[STM32F4 设备支持](../firmware/Drivers/CMSIS/Device/ST/STM32F4xx/LICENSE.txt)、[HAL](../firmware/Drivers/STM32F4xx_HAL_Driver/LICENSE.txt) 和 [FreeRTOS](../firmware/Middlewares/Third_Party/FreeRTOS/Source/LICENSE) 的原许可文件。
+- 固件附带 [CMSIS](../stm32_firmware/Drivers/CMSIS/LICENSE.txt)、[STM32F4 设备支持](../stm32_firmware/Drivers/CMSIS/Device/ST/STM32F4xx/LICENSE.txt)、[HAL](../stm32_firmware/Drivers/STM32F4xx_HAL_Driver/LICENSE.txt) 和 [FreeRTOS](../stm32_firmware/Middlewares/Third_Party/FreeRTOS/Source/LICENSE) 的原许可文件。
 - 两个 firos 桥接包在包清单中声明 Apache-2.0。雷达驱动的 [package.xml](../ros2_ws/src/ydlidar_ros2_driver/package.xml) 标注 MIT，板上该版本的 LICENSE.txt 为空。
 - 模型与仿真包的许可声明尚需补全。对外公开前请核对雷达驱动、仿真模型和纹理的来源、许可与署名要求。

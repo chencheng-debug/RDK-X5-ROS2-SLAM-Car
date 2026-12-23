@@ -21,7 +21,7 @@ flowchart LR
 
 | 目录 | 负责什么 | 从哪里开始 |
 | --- | --- | --- |
-| [firmware](firmware) | STM32F427、FreeRTOS、轮速闭环、IMU、蓝牙与里程计通信 | [底盘参数](firmware/USER/APP/chassis/chassis.h) · [调参](firmware/USER/APP/chassis/tuning.h) · [电机接线](firmware/接线.txt) |
+| [stm32_firmware](stm32_firmware) | STM32F427、FreeRTOS、轮速闭环、IMU、蓝牙与里程计通信 | [底盘参数](stm32_firmware/USER/APP/chassis/chassis.h) · [调参](stm32_firmware/USER/APP/chassis/tuning.h) · [电机接线](stm32_firmware/接线.txt) |
 | [ros2_ws/src](ros2_ws/src) | X5 串口桥、里程计、雷达驱动、建图管理和网页预览 | [串口与底盘配置](ros2_ws/src/firos_mcu_bridge/config/mcu_uart.yaml) · [雷达配置](ros2_ws/src/firos_lidar_bridge/config/ydlidar_x2_gpio.yaml) · [SLAM 参数](ros2_ws/src/firos_lidar_bridge/config/slam_toolbox_real.yaml) |
 | [android](android) | Android 原生蓝牙通信、WebView 遥控界面、建图控制和状态回传 | [手机界面](android/app/src/main/assets/app_phone) · [蓝牙实现](android/app/src/main/java/com/slamcar/btremote/link) |
 | [my_robot_description](ros2_ws/src/my_robot_description) · [my_robot_bringup](ros2_ws/src/my_robot_bringup) | Xacro 模型、RViz、Gazebo 场景与 Nav2 仿真配置 | [底盘模型](ros2_ws/src/my_robot_description/urdf/mobile_base.xacro) · [仿真启动文件](ros2_ws/src/my_robot_bringup/launch) |

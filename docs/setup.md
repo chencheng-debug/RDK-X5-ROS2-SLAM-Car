@@ -12,14 +12,14 @@
 | X2 → X5 | TX 接物理 10 脚 UART1 RX，设备 `/dev/ttyS1` | 115200，单通道 |
 | X5 → X2 电机控制 | 物理 32 脚 PWM6 接 M-C | 10 kHz，默认占空比 38% |
 
-按模块规格核对供电、电平与引脚复用。串口 TX 接对端 RX，RX 接对端 TX，所有通信设备共地。电机与编码器引脚见[接线表](../firmware/接线.txt)。上电前架空驱动轮，准备独立的断电手段；首次下地前验证方向、急停和断连停车。
+按模块规格核对供电、电平与引脚复用。串口 TX 接对端 RX，RX 接对端 TX，所有通信设备共地。电机与编码器引脚见[接线表](../stm32_firmware/接线.txt)。上电前架空驱动轮，准备独立的断电手段；首次下地前验证方向、急停和断连停车。
 
 ## 2. STM32F427 固件
 
 准备 CMake 3.22 或更高版本、Ninja 与 GNU Arm Embedded 工具链，确保 `arm-none-eabi-gcc` 在 PATH 中。从仓库根目录执行以下命令。
 
 ```bash
-cd firmware
+cd stm32_firmware
 cmake --preset Debug
 cmake --build --preset Debug
 arm-none-eabi-size build/Debug/ros2_radar.elf
@@ -27,7 +27,7 @@ arm-none-eabi-size build/Debug/ros2_radar.elf
 
 用与板卡和调试器匹配的工具烧录 `build/Debug/ros2_radar.elf`。仓库附有 ST-Link 与 DAPLink 的 OpenOCD 配置。CubeMX 工程入口为 `ros2_radar.ioc`，重新生成代码前请保留自定义 CMake 源文件列表。
 
-[底盘参数](../firmware/USER/APP/chassis/chassis.h)使用毫米，[X5 参数](../ros2_ws/src/firos_mcu_bridge/config/mcu_uart.yaml)使用米。更换车轮、编码器或减速箱后要同步修改两端。当前 [tuning.h](../firmware/USER/APP/chassis/tuning.h) 中上电速度为 0。
+[底盘参数](../stm32_firmware/USER/APP/chassis/chassis.h)使用毫米，[X5 参数](../ros2_ws/src/firos_mcu_bridge/config/mcu_uart.yaml)使用米。更换车轮、编码器或减速箱后要同步修改两端。当前 [tuning.h](../stm32_firmware/USER/APP/chassis/tuning.h) 中上电速度为 0。
 
 ## 3. X5 实车工作空间
 
