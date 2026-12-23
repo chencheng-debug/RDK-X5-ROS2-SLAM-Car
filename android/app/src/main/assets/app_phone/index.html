@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>SlamCar 遥控</title>
+    <link rel="icon" href="data:," />
+    <!--
+      刻意不引 Google Fonts：本 App 无 INTERNET 权限，外链字体会静默失败并拖慢首屏。
+      视觉主体是霓虹配色与玻璃质感，系统字体足够。
+    -->
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="phone-stage">
+      <nav id="appNavBar" class="app-sidebar glass">
+        <div class="sidebar-brand">SLAM</div>
+        <div class="nav-items-stack">
+          <button class="nav-item active" data-tab-target="drivePage" type="button" aria-label="驾驶">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="3" />
+              <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
+            </svg>
+            <span>驾驶</span>
+          </button>
+          <button class="nav-item" data-tab-target="slamPage" type="button" aria-label="建图">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none">
+              <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" />
+              <path d="M9 3v15M15 6v15" />
+            </svg>
+            <span>建图</span>
+          </button>
+          <button class="nav-item" data-tab-target="connectionPage" type="button" aria-label="连接">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none">
+              <path d="M7 7l10 10M17 7L7 17" />
+              <circle cx="5" cy="19" r="2" />
+              <circle cx="19" cy="19" r="2" />
+            </svg>
+            <span>连接</span>
+          </button>
+          <button class="nav-item" data-tab-target="rawPage" type="button" aria-label="记录">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none">
+              <rect x="4" y="3" width="16" height="18" rx="2" />
+              <path d="M8 8h8M8 12h8M8 16h5" />
+            </svg>
+            <span>记录</span>
+          </button>
+        </div>
+      </nav>
+
+      <main class="app-content">
+        <header class="app-header glass">
+          <div class="header-left">
+            <span class="pulse-indicator status-idle" id="globalStatusDot"></span>
+            <span id="headerLabelText" class="header-status-label">未连接</span>
+          </div>
+          <div class="header-right">
+            <div class="header-leds">
+              <span id="txLed" class="led-indicator tx">TX</span>
+              <span id="rxLed" class="led-indicator rx">RX</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="tab-content-container">
+          <!-- ============ 驾驶页 ============ -->
+          <section id="drivePage" class="app-page active">
+            <div class="drive-layout">
+              <div class="joystick-quadrant">
+                <div id="wheel" class="joystick-ring">
+                  <div class="joystick-ticks"></div>
+                  <div class="joystick-axis horizontal"></div>
+                  <div class="joystick-axis vertical"></div>
+                  <div class="joystick-center-glowing"></div>
+                  <div id="wheelKnob" class="joystick-handle">
+                    <div class="handle-inner"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="drive-right-wing">
+                <div class="readout-grid">
+                  <div class="readout-card">
+                    <span>线速度 v</span>
+                    <strong id="readoutV">0.00</strong>
+                    <small class="readout-actual" id="actualV">实测 --</small>
+                  </div>
+                  <div class="readout-card green">
+                    <span>角速度 ω</span>
+                    <strong id="readoutW">0.00</strong>
+                    <small class="readout-actual" id="actualW">实测 --</small>
+                  </div>
+                  <div class="readout-card orange">
+                    <span>电压</span>
+                    <strong id="readoutBatt">--</strong>
+                  </div>
+                  <div class="readout-card pink">
+                    <span>建图点</span>
+                    <strong id="readoutPts">--</strong>
+                  </div>
+                </div>
+
+                <div class="limit-panel">
+                  <div class="limit-head">
+                    <span>软限速 v</span>
+                    <strong id="limitVLabel">0.50 m/s</strong>
+                  </div>
+                  <input
+                    id="limitVInput"
+                    class="custom-slider"
+                    type="range"
+                    min="10"
+                    max="150"
+                    step="5"
+                    value="50"
+                    autocomplete="off"
+                    aria-label="线速度上限"
+                  />
+                  <div class="limit-head">
+                    <span>软限速 ω</span>
+                    <strong id="limitWLabel">1.50 rad/s</strong>
+                  </div>
+                  <input
+                    id="limitWInput"
+                    class="custom-slider"
+                    type="range"
+                    min="20"
+                    max="400"
+                    step="10"
+                    value="150"
+                    autocomplete="off"
+                    aria-label="角速度上限"
+                  />
+                </div>
+
+                <button id="stopButton" class="stop-button" type="button">急停</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ 建图页 ============ -->
+          <section id="slamPage" class="app-page">
+            <div class="slam-layout">
+              <div class="slam-status-card glass">
+                <div class="slam-state-row">
+                  <span id="slamStateBadge" class="slam-state-badge">空闲</span>
+                  <span class="mono" id="slamHintText" style="font-size: var(--ui-font-xs); color: var(--text-muted);">
+                    未开始建图
+                  </span>
+                </div>
+                <div class="slam-stats">
+                  <div class="slam-stat">
+                    <span>地图点数</span>
+                    <strong id="slamPoints">0</strong>
+                  </div>
+                  <div class="slam-stat">
+                    <span>已运行</span>
+                    <strong id="slamElapsed">0s</strong>
+                  </div>
+                  <div class="slam-stat">
+                    <span>当前地图</span>
+                    <strong id="slamMapName">--</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="slam-actions">
+                <button id="slamStartButton" class="btn-slam start" type="button">开始建图</button>
+                <button id="slamPauseButton" class="btn-slam pause" type="button" disabled>暂停</button>
+                <button id="slamStopButton" class="btn-slam stop" type="button" disabled>结束</button>
+              </div>
+
+              <div class="map-name-row">
+                <div class="input-glow-field">
+                  <label for="mapNameInput">地图名</label>
+                  <input
+                    id="mapNameInput"
+                    type="text"
+                    value="map"
+                    placeholder="例如 lab_1f"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </div>
+                <button id="slamSaveButton" class="btn-slam save" type="button" disabled>保存地图</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ 连接页 ============ -->
+          <section id="connectionPage" class="app-page">
+            <div class="connection-dock">
+              <div class="dock-panel glass">
+                <div class="dock-header">
+                  <div class="dock-title">
+                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="var(--neon-cyan)" stroke-width="2.5" fill="none">
+                      <path d="M7 7l10 10M17 7L7 17" />
+                      <circle cx="5" cy="19" r="2" />
+                      <circle cx="19" cy="19" r="2" />
+                    </svg>
+                    <span>连接</span>
+                  </div>
+                  <div class="connection-tabs">
+                    <button class="conn-tab active" data-conn-mode="spp" type="button">经典 SPP</button>
+                    <button class="conn-tab" data-conn-mode="ble" type="button">BLE</button>
+                  </div>
+                </div>
+
+                <div class="dock-body">
+                  <div class="input-glow-field">
+                    <label>目标模块</label>
+                    <input type="text" value="HC-04 / HC-05 / HC-06" disabled />
+                  </div>
+
+                  <div class="dock-actions">
+                    <button id="scanButton" class="btn-dock-action connect" type="button">扫描 / 刷新</button>
+                  </div>
+
+                  <div id="deviceList" class="device-list"></div>
+
+                  <div class="dock-actions">
+                    <button id="connectButton" class="btn-dock-action connect" type="button">连接</button>
+                    <button id="disconnectButton" class="btn-dock-action disconnect" type="button" disabled>
+                      断开
+                    </button>
+                  </div>
+
+                  <div class="dock-instructions">
+                    <span>提示</span>
+                    <ul>
+                      <li>先在本机系统设置里配对 HC-04，再回到这里选择设备。</li>
+                      <li>SPP 波特率由模块自身预设（通常 115200），App 不参与协商。</li>
+                      <li>BLE 模式无需系统配对，直接连接即可。</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div class="dock-panel glass">
+                <div class="dock-header">
+                  <div class="dock-title">
+                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="var(--neon-green)" stroke-width="2.5" fill="none">
+                      <path d="M4 20V10M10 20V4M16 20v-7M22 20V8" />
+                    </svg>
+                    <span>链路日志</span>
+                  </div>
+                  <span class="engine-badge" id="supportBadge">--</span>
+                </div>
+
+                <div class="dock-body">
+                  <div class="log-panel">
+                    <div class="log-toolbar">
+                      <button class="conn-tab active" id="logModeText" type="button">文本</button>
+                      <button class="conn-tab" id="logModeHex" type="button">HEX</button>
+                      <span class="spacer"></span>
+                      <button class="conn-tab" id="logClearButton" type="button">清空</button>
+                    </div>
+                    <div id="logOutput" class="log-output"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="rawPage" class="app-page">
+            <div class="raw-panel glass">
+              <div class="raw-head">
+                <div class="dock-title">
+                  <svg viewBox="0 0 24 24" width="16" height="16" stroke="var(--neon-green)" stroke-width="2.5" fill="none">
+                    <rect x="4" y="3" width="16" height="18" rx="2" />
+                    <path d="M8 8h8M8 12h8M8 16h5" />
+                  </svg>
+                  <span>原始接收记录</span>
+                </div>
+                <span class="raw-count" id="rawCount">0 行</span>
+              </div>
+
+              <div class="raw-toolbar">
+                <button class="conn-tab active" id="rawCopyButton" type="button">复制全部</button>
+                <button class="conn-tab" id="rawClearButton" type="button">清空</button>
+                <button class="conn-tab active" id="rawPauseButton" type="button">记录中</button>
+                <label class="raw-toggle">
+                  <input type="checkbox" id="rawTimestamp" checked />
+                  <span>时间戳</span>
+                </label>
+                <label class="raw-toggle">
+                  <input type="checkbox" id="rawHexMark" checked />
+                  <span>坏字节 hex</span>
+                </label>
+                <span class="spacer"></span>
+              </div>
+
+              <textarea
+                id="rawOutput"
+                class="raw-output"
+                readonly
+                spellcheck="false"
+                wrap="off"
+                placeholder="连接后，收到的每一行原始数据都会出现在这里。不采样、不限流，可整段复制。"
+              ></textarea>
+
+              <div class="raw-foot">
+                <span>最多保留 5000 行，超出后丢弃最早的</span>
+                <span id="rawTip">复制后可整段粘贴出来排查</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <div id="toastLayer" class="toast-layer"></div>
+    </div>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

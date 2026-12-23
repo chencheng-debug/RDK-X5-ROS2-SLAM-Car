@@ -1,0 +1,14 @@
+<launch>
+    <!-- 边建图边导航：仿真底座 + Nav2（slam=True）。
+         slam_toolbox 实时出图并发 map->odom，不必先存图、不必设初始位姿。
+         配合 frontier_explorer.py 可自主探索；地图不存盘会丢。 -->
+    <include file="$(find-pkg-share my_robot_bringup)/launch/my_robot_gazebo_launch.xml" />
+
+    <include file="$(find-pkg-share nav2_bringup)/launch/bringup_launch.py">
+        <!-- slam 模式不用 map 参数；slam_toolbox 参数在本文件末尾的 slam_toolbox: 段 -->
+        <arg name="params_file" value="$(find-pkg-share my_robot_bringup)/config/nav2_params.yaml" />
+        <arg name="use_sim_time" value="true" />
+        <arg name="slam" value="True" />
+        <arg name="use_composition" value="False" />
+    </include>
+</launch>

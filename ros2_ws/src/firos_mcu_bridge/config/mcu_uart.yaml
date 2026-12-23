@@ -1,0 +1,41 @@
+mcu_uart_node:
+  ros__parameters:
+    port: /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0
+    baudrate: 115200
+    poll_period_ms: 10
+    line_max_bytes: 128
+    frame_timeout_ms: 250
+    reconnect_interval_s: 2.0
+    max_encoder_delta_per_frame: 50000
+
+    # Encoder: 13 PPR x 4 quadrature x 20 gear ratio = 1040.
+    counts_per_wheel_rev: 1040.0
+    wheel_radius_m: 0.024
+    wheel_separation_m: 0.128
+
+    odom_frame: odom
+    base_frame: base_link
+    imu_frame: imu_link
+    publish_tf: true
+    use_mcu_yaw_for_odom: true
+    imu_yaw_correction_gain: 0.20
+    slip_threshold_rad_s: 0.50
+    slip_filter_alpha: 0.25
+
+    log_every_n_frames: 50
+    status_publish_period_s: 1.0
+    ack_period_ms: 500
+
+mapping_manager:
+  ros__parameters:
+    mapping_launch_command:
+      - ros2
+      - launch
+      - firos_lidar_bridge
+      - lidar_slam.launch.py
+    mapping_stop_timeout_s: 5.0
+    save_map_on_stop: true
+    map_output_dir: ~/firos_ws/maps
+    map_file_prefix: map
+    map_save_timeout_s: 4.0
+    map_save_ack_grace_s: 5.0

@@ -1,0 +1,32 @@
+# 依赖与源码来源
+
+## 实车软件
+
+| 组件 | 工程中的版本或来源 |
+| --- | --- |
+| MCU | STM32F427，CubeMX 工程、CMSIS、STM32F4 HAL 与 FreeRTOS 随源码保留 |
+| Android | Android Gradle Plugin 8.7.3，Gradle 8.9，JDK 17，minSdk 26，compileSdk / targetSdk 34 |
+| 机器人端 | X5 的 Humble 工作空间，实车使用 SLAM Toolbox |
+| YDLIDAR ROS 2 驱动 | [上游提交 6b9f249](https://github.com/YDLIDAR/ydlidar_ros2_driver/tree/6b9f249de1a4ce2d3f44dd773dd3dcd0aade22f4)，保留板上为参数声明补充默认值的修改 |
+| YDLIDAR SDK | [上游提交 e008f32](https://github.com/YDLIDAR/YDLidar-SDK/tree/e008f32ed7477c6351b49e2215f8fc5a797b8959)，作为外部依赖，见[安装步骤](setup.md#安装雷达-sdk) |
+
+ROS 包来自 X5 的 `firos_ws/src`。实车使用 `firos_mcu_bridge`、`firos_lidar_bridge` 与 `ydlidar_ros2_driver`。模型和仿真使用另外两个包。仓库未包含设备上的工作空间编译缓存、系统服务配置、个人地图和日志。
+
+## 验证命令
+
+固件和安卓构建见[部署指南](setup.md)。从仓库根目录进入串口桥源码目录，以下单元测试仅需 Python 3，不依赖实车或运行中的 ROS 节点。
+
+```bash
+cd ros2_ws/src/firos_mcu_bridge
+python3 -m unittest discover -s test
+```
+
+可在装有 Gazebo、ros_gz、Nav2 和对应依赖的图形环境继续验证仿真。默认场景 `test_world2_2.sdf` 使用随包提供的网格与纹理，备用场景 `test_world.sdf` 引用 Gazebo Fuel 上的 Dining Table 模型。静态导航需要[自行准备地图](../ros2_ws/src/my_robot_bringup/maps/README.md)。
+
+## 许可证与发布范围
+
+本次整理保留各组件的版权和许可声明，没有给整个仓库新设统一许可证。
+
+- 固件附带 [CMSIS](../firmware/Drivers/CMSIS/LICENSE.txt)、[STM32F4 设备支持](../firmware/Drivers/CMSIS/Device/ST/STM32F4xx/LICENSE.txt)、[HAL](../firmware/Drivers/STM32F4xx_HAL_Driver/LICENSE.txt) 和 [FreeRTOS](../firmware/Middlewares/Third_Party/FreeRTOS/Source/LICENSE) 的原许可文件。
+- 两个 firos 桥接包在包清单中声明 Apache-2.0。雷达驱动的 [package.xml](../ros2_ws/src/ydlidar_ros2_driver/package.xml) 标注 MIT，板上该版本的 LICENSE.txt 为空。
+- 模型与仿真包的许可声明尚需补全。对外公开前请核对雷达驱动、仿真模型和纹理的来源、许可与署名要求。

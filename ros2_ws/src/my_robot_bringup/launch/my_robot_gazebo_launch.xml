@@ -1,0 +1,50 @@
+<launch>
+    <!-- 仿真底座：Gazebo + 机器人 + 话题桥 + RViz。
+         只把车放进仿真，不含建图/定位/导航，被其它 launch include。 -->
+
+    <let name="urdf_path"
+        value="$(find-pkg-share my_robot_description)/urdf/my_robot.urdf.xacro" />
+
+    <let name="rviz_config_path"
+        value="$(find-pkg-share my_robot_description)/rviz/urdf_config.rviz" />
+
+    <!-- 解析 xacro，发布 /robot_description 和关节 TF -->
+    <node pkg="robot_state_publisher" exec="robot_state_publisher">
+        <param name="robot_description"
+            value="$(command 'xacro $(var urdf_path)')" />
+        <param name="use_sim_time" value="true" />
+    </node>
+
+    <!-- 启动 Gazebo 并加载场景；-r 表示立即开始仿真 -->
+    <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
+        <arg name="gz_args" value="$(find-pkg-share my_robot_bringup)/worlds/test_world2_2.sdf -r" />
+        <!-- <arg name="gz_args" value="empty.sdf -r" /> -->
+    </include>
+
+    <!-- 按 /robot_description 在仿真里生成机器人实体 -->
+    <node pkg="ros_gz_sim" exec="create" args="-topic robot_description" />
+
+    <!-- 基础话题：clock / joint_states / cmd_vel / odometry / tf -->
+    <node pkg="ros_gz_bridge" exec="parameter_bridge">
+        <param name="config_file"
+            value="$(find-pkg-share my_robot_bringup)/config/gazebo_bridge.yaml" />
+    </node>
+
+    <!-- gz 不认 gz_frame_id，frame_id 会变成实体路径，
+         所以传感器单独桥接，用 override_frame_id 改回正确坐标系 -->
+    <node pkg="ros_gz_bridge" exec="parameter_bridge">
+        <param name="config_file"
+            value="$(find-pkg-share my_robot_bringup)/config/gazebo_bridge_scan.yaml" />
+        <param name="override_frame_id" value="lidar_link" />
+    </node>
+
+    <node pkg="ros_gz_bridge" exec="parameter_bridge">
+        <param name="config_file"
+            value="$(find-pkg-share my_robot_bringup)/config/gazebo_bridge_camera.yaml" />
+        <param name="override_frame_id" value="camera_link_optical" />
+    </node>
+
+    <node pkg="rviz2" exec="rviz2" output="screen"
+          args="-d $(var rviz_config_path)" />
+
+</launch>

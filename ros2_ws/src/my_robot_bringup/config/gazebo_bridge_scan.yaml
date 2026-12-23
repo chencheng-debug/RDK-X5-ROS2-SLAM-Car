@@ -1,0 +1,7 @@
+# 激光雷达（单独一个 bridge 节点，用 override_frame_id 把 Gazebo 的实体路径
+# 改成 URDF 里的 lidar_link，见 launch 中的参数）
+- ros_topic_name: "/scan"
+  gz_topic_name: "/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS

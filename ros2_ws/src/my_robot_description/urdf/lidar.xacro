@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- 雷达外壳半径和高度，单位为米。 -->
+    <xacro:property name="lidar_radius" value="0.030" />
+    <xacro:property name="lidar_height" value="0.025" />
+
+    <!-- 雷达本体 -->
+    <link name="lidar_link">
+        <visual>
+            <geometry>
+                <cylinder radius="${lidar_radius}" length="${lidar_height}"/>
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <material name="grey" />
+        </visual>
+        <collision>
+            <geometry>
+                <cylinder radius="${lidar_radius}" length="${lidar_height}"/>
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+        </collision>
+        <xacro:cylinder_inertia m="0.1" r="${lidar_radius}" l="${lidar_height}"
+                                o_xyz="0 0 0" o_rpy="0 0 0" />
+    </link>
+
+    <!-- 雷达中心相对车身中心的位置。X、Y 控制前后和左右偏移，Z 取两个半高之和，使底面贴住车顶。 -->
+    <joint name="lidar_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="lidar_link"/>
+        <origin xyz="0 0 ${base_height / 2.0 + lidar_height / 2.0}" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Gazebo 里的 2D 激光雷达，输出到 /scan -->
+    <gazebo reference="lidar_link">
+        <sensor name="lidar" type="gpu_lidar">
+            <topic>/scan</topic>
+            <gz_frame_id>lidar_link</gz_frame_id>
+            <always_on>1</always_on>
+            <update_rate>5</update_rate>
+            <visualize>false</visualize>
+            <!-- 仿真雷达每圈采样 180 点，扫描范围 360°，量程 0.12 到 10 米，更新频率 5 Hz。 -->
+            <lidar>
+                <scan>
+                    <horizontal>
+                        <samples>180</samples>
+                        <min_angle>-3.14159</min_angle>
+                        <max_angle>3.14159</max_angle>
+                    </horizontal>
+                </scan>
+                <range>
+                    <min>0.12</min>
+                    <max>10.0</max>
+                    <resolution>0.01</resolution>
+                </range>
+                <noise type="gaussian">
+                    <mean>0.0</mean>
+                    <stddev>0.01</stddev>
+                </noise>
+            </lidar>
+        </sensor>
+    </gazebo>
+
+</robot>

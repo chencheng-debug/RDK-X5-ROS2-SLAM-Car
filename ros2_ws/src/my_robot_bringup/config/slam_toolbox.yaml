@@ -1,0 +1,33 @@
+# SLAM Toolbox 建图参数
+slam_toolbox:
+  ros__parameters:
+    use_sim_time: true
+    mode: mapping                # mapping: 建图; localization: 纯定位
+
+    odom_frame: odom
+    base_frame: base_link
+    map_frame: map
+    scan_topic: /scan
+
+    resolution: 0.05             # 地图分辨率 5cm
+    max_laser_range: 10.0
+    minimum_time_interval: 0.2   # 至少 0.2s 处理一帧
+    transform_timeout: 0.5
+    map_update_interval: 1.0    # 地图刷新间隔，越小越实时
+    tf_buffer_duration: 30.0
+    stack_size_to_use: 40000000
+
+    use_scan_matching: true
+    use_scan_barycenter: true
+    minimum_travel_distance: 0.1
+    minimum_travel_heading: 0.1
+    scan_buffer_size: 10
+    link_match_minimum_response_fine: 0.1
+    correlation_search_space_dimension: 0.5
+    correlation_search_space_resolution: 0.01
+    correlation_search_space_smear_deviation: 0.1
+    loop_search_space_dimension: 8.0
+    loop_search_space_resolution: 0.05
+    loop_search_space_smear_deviation: 0.03
+    loop_closure_search_radius: 0.0
+    do_loop_closing: true

@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+     <material name="green">
+        <color rgba="0 0.5 0 1"/>
+        <!--R=红，G=绿色，B=蓝色，A=透明度-->
+    </material>
+
+    <material name="grey">
+        <color rgba="0.5 0.5 0.5 1"/>
+    </material>
+
+    <material name="pink">
+        <color rgba="1 0.88 0.9 1"/>
+    </material>
+
+    <!-- 以下宏计算仿真惯量。m 为质量（kg），尺寸用米，o_xyz 为质心位置，o_rpy 为姿态（弧度）。 -->
+    <xacro:macro name="box_inertia" params="m x y z o_xyz o_rpy" >
+        <inertial>
+            <mass value="${m}" />
+            <origin xyz="${o_xyz}" rpy="${o_rpy}" />
+            <inertia ixx="${(m/12)*(y*y+z*z)}" ixy="0" ixz="0"
+                     iyy="${(m/12)*(x*x+z*z)}" iyz="0"
+                     izz="${(m/12)*(y*y+x*x)}" />
+            </inertial>
+    </xacro:macro>
+
+    <!-- 圆柱体：r 为半径，l 为轴向长度。 -->
+    <xacro:macro name="cylinder_inertia" params="m r l o_xyz o_rpy" >
+        <inertial>
+            <mass value="${m}" />
+            <origin xyz="${o_xyz}" rpy="${o_rpy}" />
+            <inertia ixx="${(m/12)*(3*r*r+l*l)}" ixy="0" ixz="0"
+                     iyy="${(m/12)*(3*r*r+l*l)}" iyz="0"
+                     izz="${(m/2)*(r*r)}" />
+            </inertial>
+    </xacro:macro>
+
+    <!-- 球体：r 为半径。 -->
+    <xacro:macro name="sphere_inertia" params="m r o_xyz o_rpy" >
+        <inertial>
+            <mass value="${m}" />
+            <origin xyz="${o_xyz}" rpy="${o_rpy}" />
+            <inertia ixx="${(2/5)*m*r*r}" ixy="0" ixz="0"
+                     iyy="${(2/5)*m*r*r}" iyz="0"
+                     izz="${(2/5)*m*r*r}" />
+            </inertial>
+    </xacro:macro>
+
+
+</robot>
