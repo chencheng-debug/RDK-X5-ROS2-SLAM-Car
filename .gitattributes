@@ -1,4 +1,7 @@
 * text=auto
+*.md text eol=lf
+*.xacro text eol=lf
+*.sdf text eol=lf
 *.sh text eol=lf
 *.py text eol=lf
 *.bat text eol=crlf
@@ -7,5 +10,10 @@ gradlew text eol=lf
 *.png binary
 *.jpg binary
 *.JPG binary
+*.webp binary
+*.gif binary
+*.mp4 binary
+*.SLDPRT binary
+*.SLDASM binary
 *.dae text eol=lf
 *.DAE text eol=lf

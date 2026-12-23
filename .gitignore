@@ -19,6 +19,11 @@ local.properties
 *.log
 build-log.txt
 *.tmp
+# Local CAD lock files and editor recovery copies
+~$*.SLDPRT
+~$*.SLDASM
+~$*.SLDDRW
+*.FCStd[0-9]*
 # Toolchains and build outputs
 build/
 cmake-build-*/
