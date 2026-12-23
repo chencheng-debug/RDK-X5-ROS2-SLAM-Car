@@ -1,6 +1,6 @@
 # FirosBot documentation
 
-[English overview](../README.en.md) · [中文文档](README.cn.md)
+[English overview](../README.en.md) · [中文文档](README.zh.md)
 
 The overview and the map-saving walkthrough below are in English. The detailed wiring, setup and reference pages are in Chinese.
 

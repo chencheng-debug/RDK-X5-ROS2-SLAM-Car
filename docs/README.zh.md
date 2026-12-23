@@ -1,6 +1,6 @@
 # FirosBot 文档索引
 
-[English guide and sequence diagram](README.en.md) · [返回首页](../README.cn.md)
+[English guide and sequence diagram](README.en.md) · [返回首页](../README.zh.md)
 
 | 我想做什么 | 建议从这里开始 |
 | --- | --- |

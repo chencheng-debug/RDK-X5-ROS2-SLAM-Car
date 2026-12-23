@@ -22,7 +22,7 @@
 | **暂停，再继续** | X5 暂停接收新的建图测量，继续时沿用原来的建图进程。 |
 | **保存地图** | 手机先显示“已转发”，再等 X5 确认保存并停止。显式保存失败时，管理器保留当前会话，方便重试。 |
 
-想知道“已转发”和“已保存”之间发生了什么？[沿一次保存操作读懂三端源码](docs/README.cn.md#从手机到地图文件)。
+想知道“已转发”和“已保存”之间发生了什么？[沿一次保存操作读懂三端源码](docs/README.zh.md#从手机到地图文件)。
 
 ## 先试遥控器
 
@@ -77,7 +77,7 @@ ros2 launch firos_mcu_bridge mcu_bridge.launch.py
 | [ros2_ws](ros2_ws) | 串口桥、里程计、X2 驱动、SLAM Toolbox、RViz 和 Gazebo |
 | [hardware](hardware) | TB6612、左右轮编码器、IMU、蓝牙和雷达接线 |
 | [mechanical](mechanical) | 轮轴位置计算、Xacro 关节和实车尺寸对照 |
-| [docs](docs/README.cn.md) | 构建与部署、故障排查、消息时序和第三方来源 |
+| [docs](docs/README.zh.md) | 构建与部署、故障排查、消息时序和第三方来源 |
 
 ## 复现与验证
 
