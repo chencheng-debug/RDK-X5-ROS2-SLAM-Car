@@ -9,7 +9,7 @@
 
 **Drive over Bluetooth and map a room with ROS 2.** The SlamCar Android app lets you steer, pause and resume mapping, and check whether the RDK X5 saved your map. You can also try the controls in a browser without a robot.
 
-[中文首页](README.md) · [Try the controls](#try-the-controls-without-hardware) · [System diagram](#system-architecture) · [Map a room](#map-a-room) · [Documentation](docs/README.en.md)
+[中文首页](README.cn.md) · [Try the controls](#try-the-controls-without-hardware) · [System diagram](#system-architecture) · [Map a room](#map-a-room) · [Documentation](docs/README.en.md)
 
 ## From joystick to saved map
 
