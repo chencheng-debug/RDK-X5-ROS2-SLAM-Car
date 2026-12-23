@@ -1,5 +1,7 @@
 # FirosBot 文档索引
 
+[English guide and sequence diagram](README.en.md) · [返回首页](../README.md)
+
 | 我想做什么 | 建议从这里开始 |
 | --- | --- |
 | 没有硬件，先体验手机界面 | [浏览器模拟驾驶与建图](../android_app/README.md#不接小车体验界面) |

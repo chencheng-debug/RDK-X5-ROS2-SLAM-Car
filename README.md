@@ -9,7 +9,9 @@
 
 **用手机开车，用车上的 RDK X5 建图。** 连接蓝牙后，在同一个 Android 应用里操作摇杆、暂停扫描数据的录入、继续建图，最后把地图保存到车上。X5 会把保存结果一路传回手机。
 
-[体验模拟遥控](#先试遥控器) · [搭建实车](docs/setup.md) · [硬件接线](hardware/README.md) · [通信协议](docs/protocol.md) · [English](README.en.md)
+**Drive over Bluetooth and map a room with ROS 2.** The SlamCar Android app lets you steer, pause and resume mapping, and check whether the RDK X5 saved your map. You can also try the controls in a browser without a robot.
+
+[English README](README.en.md) · [System diagram](README.en.md#system-architecture) · [体验模拟遥控](#先试遥控器) · [搭建实车](docs/setup.md) · [硬件接线](hardware/README.md) · [通信协议](docs/protocol.md)
 
 ## 从手机摇杆到一张地图
 
