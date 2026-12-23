@@ -41,4 +41,4 @@ A,<actual_mode>*<CS>
 
 优先使用“保存地图”结束需要保留的建图。显式保存失败时管理器会保留当前会话以便重试。普通“停止”默认也会尝试保存，但失败后仍可结束进程。请检查地图目录中的实际文件。
 
-实现参考 [手机命令处理](../android/app/src/main/assets/app_phone/src/app.js)、[MCU 蓝牙解析](../stm32_firmware/USER/APP/BlueTooth/bt_link.c)、[串口帧解析](../ros2_ws/src/firos_mcu_bridge/firos_mcu_bridge/protocol.py) 和 [X5 建图管理](../ros2_ws/src/firos_mcu_bridge/firos_mcu_bridge/mapping_manager.py)。
+实现参考 [手机命令处理](../android_app/app/src/main/assets/app_phone/src/app.js)、[MCU 蓝牙解析](../stm32_firmware/USER/APP/BlueTooth/bt_link.c)、[串口帧解析](../ros2_ws/src/firos_mcu_bridge/firos_mcu_bridge/protocol.py) 和 [X5 建图管理](../ros2_ws/src/firos_mcu_bridge/firos_mcu_bridge/mapping_manager.py)。

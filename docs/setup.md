@@ -89,10 +89,10 @@ ros2 run tf2_ros tf2_echo odom base_link
 
 ## 4. Android 控制端
 
-使用 JDK 17、Android SDK 34 和 Gradle 8.9。用 Android Studio 打开 [android](../android)，或从仓库根目录运行以下命令。Windows 使用 `gradlew.bat`，首次构建需下载依赖。
+使用 JDK 17、Android SDK 34 和 Gradle 8.9。用 Android Studio 打开 [android_app](../android_app)，或从仓库根目录运行以下命令。Windows 使用 `gradlew.bat`，首次构建需下载依赖。
 
 ```bash
-cd android
+cd android_app
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
