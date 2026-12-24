@@ -22,11 +22,17 @@ I built FirosBot around a two-wheel differential-drive chassis, a DJI RoboMaster
 
 I wrote [SlamCar](android_app/README.md) so I could drive and manage mapping from an Android phone. Once the serial bridge is running on the X5, I can pause halfway through a room and resume the same map. When I tap **Save map**, the app waits for the X5 to confirm the write before showing success.
 
-[Web controller](#run-the-controller-on-a-computer) · [Parts list](BOM.md) · [Wiring](hardware/wiring.md) · [Build and setup](docs/setup.md) · [X5 command reference](docs/commands.md) · [Protocol](docs/protocol.en.md) · [Dimensions](hardware/calibration.md)
+| On this page | Guides and references |
+| --- | --- |
+| [1. Gazebo mapping](#1-gazebo-mapping) | [Run the simulation](ros2_ws/src/firos_gazebo/fortress/README.md) |
+| [2. Hardware](#2-hardware) | [Parts list](BOM.md) |
+| [3. Wiring and calibration](#3-wiring-and-calibration) | [Wiring](hardware/wiring.md) |
+| [4. Web controller](#4-run-the-controller-on-a-computer) | [Build and setup](docs/setup.md) |
+| [5. Map a room](#5-map-a-room) | [X5 command reference](docs/commands.md) |
+| [6. Source code](#6-source-code) | [Protocol](docs/protocol.en.md) |
+| [7. Acknowledgements](#7-acknowledgements) | [Dimensions](hardware/calibration.md) |
 
-## Gazebo mapping
-
-[Run the simulation](ros2_ws/src/firos_gazebo/fortress/README.md) · [Map files and notes](ros2_ws/src/firos_gazebo/maps/README.md) · [ROS 2 packages](ros2_ws/README.md)
+## 1. Gazebo mapping
 
 I used [`test_world2_2.sdf`](ros2_ws/src/firos_gazebo/worlds/test_world2_2.sdf) in Gazebo Fortress. The [setup script](ros2_ws/src/firos_gazebo/fortress/prepare.py) fixes 27 movable objects in a copy of the scene. SLAM Toolbox builds the map from simulated lidar scans and odometry that combines wheel travel with IMU heading.
 
@@ -45,7 +51,11 @@ I used [`test_world2_2.sdf`](ros2_ws/src/firos_gazebo/worlds/test_world2_2.sdf) 
 
 I drove the robot with the keyboard at a lidar setting of 720 samples per scan and 10 Hz. The saved grid measures **276 × 415 cells**. The table in Gazebo appears as four small marks because the lidar scans below the tabletop. Black cells mark obstacles, white cells show free space and gray cells are unknown.
 
-## Hardware
+- [Run the simulation](ros2_ws/src/firos_gazebo/fortress/README.md)
+- [Map files and notes](ros2_ws/src/firos_gazebo/maps/README.md)
+- [ROS 2 packages](ros2_ws/README.md)
+
+## 2. Hardware
 
 | Part | What I used | Qty |
 | --- | --- | ---: |
@@ -59,7 +69,7 @@ I drove the robot with the keyboard at a lidar setting of 720 samples per scan a
 
 The [BOM](BOM.md) lists the parts included in the kit, gear ratio, wheel size and options for substitute modules. The battery, power distribution, storage and mounting hardware still need documenting.
 
-## Wiring and calibration
+## 3. Wiring and calibration
 
 **The X2 connects directly to the X5 header.** TX goes to pin 10 (UART1 RX) and M-C goes to pin 32 (PWM6). With a 10 kHz PWM signal at 38% duty, I measured about **7.8 Hz** on this unit. Check your own scan rate with `ros2 topic hz /scan`. [Wiring and motor control](ros2_ws/src/firos_lidar_bridge/README.md)
 
@@ -83,7 +93,9 @@ flowchart TB
     slam --> files["Map YAML and occupancy grid image"]
 ```
 
-## Run the controller on a computer
+<a name="run-the-controller-on-a-computer"></a>
+
+## 4. Run the controller on a computer
 
 [Download the source ZIP](https://github.com/chencheng-debug/RDK-X5-ROS2-SLAM-Car/archive/refs/heads/main.zip), extract it and open a terminal in the folder containing `android_app`. The controller only needs Python 3 and a browser. You can skip Android Studio and ROS 2 on this computer.
 
@@ -99,6 +111,8 @@ macOS / Linux
 python3 -m http.server 8765 --bind 127.0.0.1 --directory android_app/app/src/main/assets/app_phone
 ```
 
+<a name="try-the-controls-without-hardware"></a>
+
 Leave the server running. On **the same computer**, open one of these links in desktop Chrome. Opening `index.html` directly can block the JavaScript modules.
 
 | Open | Steps |
@@ -113,7 +127,7 @@ Check browser and OS support for [Web Serial](https://developer.chrome.com/blog/
 
 Port `8765` on the computer serves the controller. For real maps, start the X5 bridge below. Port `8080` on the X5 only shows the live scan and map.
 
-## Map a room
+## 5. Map a room
 
 For a new build, follow the [setup guide](docs/setup.md) first. The commands below assume TROS Humble on the X5, a built workspace at `~/firos_ws` and no running serial bridge.
 
@@ -129,7 +143,7 @@ Leave this terminal running. Either controller can start the lidar and SLAM thro
 2. Tap **开始建图** (Start mapping). The X5 starts the lidar motor, driver, SLAM Toolbox and viewer in sequence. Open `http://<X5-IP>:8080/` and check that the scan and map update. The viewer has no login, so use a trusted LAN.
 3. Stop moving and tap **保存地图** (Save map). **已转发** means the STM32 received the request. Wait for state `3` from the X5, then look for a matching YAML file and grid image in `~/firos_ws/maps/`. [How saving works](docs/protocol.en.md#how-map-saving-works)
 
-## Source code
+## 6. Source code
 
 | Directory | Contents |
 | --- | --- |
@@ -139,8 +153,12 @@ Leave this terminal running. Either controller can start the lidar and SLAM thro
 
 The STM32, X5, URDF and Gazebo all use a **24 mm wheel radius and 128 mm track width**. The encoders give 1,040 counts per wheel revolution. See the [calibration table](hardware/calibration.md) if you change the chassis. Nav2 is configured for simulation. Autonomous navigation on the real car remains unverified.
 
-The [dependency notes](docs/dependencies.md), [RViz instructions](docs/setup.md#rviz-模型预览) and [troubleshooting guide](docs/setup.md#常见问题) are in Chinese.
+Additional guides in Chinese
 
-## Acknowledgements
+- [Dependencies, tests and third-party code](docs/dependencies.md)
+- [Preview the model in RViz](docs/setup.md#rviz-模型预览)
+- [Troubleshooting](docs/setup.md#常见问题)
+
+## 7. Acknowledgements
 
 I used the [Chapter 13 example from *ROS 2 from Scratch*](https://github.com/PacktPublishing/ROS-2-from-Scratch/tree/main/ch13/my_robot_description/urdf) by Edouard Renard as a reference for the URDF and Gazebo model. I adjusted the axle and lidar positions to match this chassis. [MIT license for the example code](ros2_ws/src/firos_description/LICENSE.Packt.txt)

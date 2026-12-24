@@ -22,11 +22,17 @@
 
 我给车写了一个 Android 遥控器 [SlamCar](android_app/README.md)。启动 X5 上的串口桥后，就可以拿着手机边开车边建图。走到一半可以暂停，继续时沿用刚才的地图。停稳后点“保存地图”，手机会等 X5 写完文件再显示“地图已保存”。
 
-[电脑网页遥控](#在电脑上运行网页遥控器) · [物料清单](BOM.md) · [接线](hardware/wiring.md) · [编译与部署](docs/setup.md) · [X5 终端命令速查](docs/commands.zh.md) · [通信协议](docs/protocol.md) · [模型与标定](hardware/calibration.md)
+| 本页目录 | 常用文档 |
+| --- | --- |
+| [1. Gazebo 仿真建图](#1-gazebo-仿真建图) | [启动仿真与键盘控制](ros2_ws/src/firos_gazebo/fortress/README.md) |
+| [2. 硬件清单](#2-硬件清单) | [物料清单](BOM.md) |
+| [3. 接线和调试](#3-接线和调试) | [接线](hardware/wiring.md) |
+| [4. 电脑网页遥控](#4-在电脑上运行网页遥控器) | [编译与部署](docs/setup.md) |
+| [5. 用实车建图](#5-用实车建图) | [X5 终端命令速查](docs/commands.zh.md) |
+| [6. 源码](#6-源码) | [通信协议](docs/protocol.md) |
+| [7. 致谢](#7-致谢) | [模型与标定](hardware/calibration.md) |
 
-## Gazebo 仿真建图
-
-[启动仿真与键盘控制](ros2_ws/src/firos_gazebo/fortress/README.md) · [地图与保存说明](ros2_ws/src/firos_gazebo/maps/README.md) · [ROS 2 模块](ros2_ws/README.md)
+## 1. Gazebo 仿真建图
 
 仿真使用 Gazebo Fortress 加载 [`test_world2_2.sdf`](ros2_ws/src/firos_gazebo/worlds/test_world2_2.sdf) 的静态副本。[准备脚本](ros2_ws/src/firos_gazebo/fortress/prepare.py)固定了场景中 27 个可移动物体。小车用编码器估算行驶距离，用 IMU 估算航向，SLAM Toolbox 结合里程计和模拟雷达扫描生成地图。
 
@@ -45,7 +51,11 @@
 
 这次用键盘驾驶小车，模拟雷达每圈采样 720 点，频率为 10 Hz。保存的地图为 **276 × 415 格**。雷达从桌面下方扫过，图中四个小黑点对应四条桌腿。黑色表示障碍物，白色表示空闲，灰色表示未知。
 
-## 硬件清单
+- [启动仿真与键盘控制](ros2_ws/src/firos_gazebo/fortress/README.md)
+- [地图与保存说明](ros2_ws/src/firos_gazebo/maps/README.md)
+- [ROS 2 模块](ros2_ws/README.md)
+
+## 2. 硬件清单
 
 | 部件 | 这台车用的型号 | 数量 |
 | --- | --- | ---: |
@@ -59,7 +69,7 @@
 
 底盘套件里的零件不用重复买。[BOM](BOM.md) 里列了电机减速比、轮径和替代模块的要求。电池、供电、存储和安装件还没列全。
 
-## 接线和调试
+## 3. 接线和调试
 
 **雷达直接接 X5。** X2 的 TX 接排针第 10 脚，M-C 接第 32 脚。UART1 读扫描数据，PWM6 控制电机。我的这台 X2 在 10 kHz、38% 占空比下，扫描频率约为 **7.8 Hz**。换雷达后可以用 `ros2 topic hz /scan` 实测。[接线和调速](hardware/wiring.md#ydlidar-x2)
 
@@ -83,7 +93,9 @@ flowchart TB
     slam --> files["YAML 与栅格图像"]
 ```
 
-## 在电脑上运行网页遥控器
+<a name="在电脑上运行网页遥控器"></a>
+
+## 4. 在电脑上运行网页遥控器
 
 [下载源码 ZIP](https://github.com/chencheng-debug/RDK-X5-ROS2-SLAM-Car/archive/refs/heads/main.zip) 并解压。进入能看到 `android_app` 的仓库根目录，在这里打开终端。只需 Python 3 和浏览器，无需安装 Android Studio 或 ROS 2。
 
@@ -113,7 +125,7 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory android_app/app/src/mai
 
 电脑的 `8765` 是遥控页面。要生成真实地图，继续启动下方 X5 串口桥。X5 的 `8080` 只用于预览扫描和地图。
 
-## 用实车建图
+## 5. 用实车建图
 
 第一次装车请先按[部署指南](docs/setup.md)接线、烧录并编译实车包。遥控端可选 Android App 或电脑网页。以下命令假设 X5 已装好 TROS Humble，工作空间在 `~/firos_ws`，串口桥还没启动。
 
@@ -129,7 +141,7 @@ ros2 launch firos_mcu_bridge mcu_bridge.launch.py
 2. 在遥控端点“开始建图”。X5 会依次启动雷达电机、驱动、SLAM Toolbox 和预览服务。在可信局域网打开 `http://<X5-IP>:8080/`，确认扫描和地图都在更新。预览没有登录验证。
 3. 停稳后点“保存地图”。如果只看到“已转发”，说明 STM32 收到了命令。等 X5 回传状态 `3`，再到 `~/firos_ws/maps/` 查看同名的 YAML 和栅格图像。[保存过程与状态码](docs/protocol.md#保存地图)
 
-## 源码
+## 6. 源码
 
 | 目录 | 内容 |
 | --- | --- |
@@ -139,8 +151,10 @@ ros2 launch firos_mcu_bridge mcu_bridge.launch.py
 
 STM32、X5、URDF 和 Gazebo 都按 **24 mm 轮半径、128 mm 轮距** 配置。实车编码器每轮转一圈计 1040 次。换底盘时可按[标定表](hardware/calibration.md)核对。Nav2 目前只有仿真配置，实车自主导航尚未验证。
 
-[依赖、测试和第三方源码](docs/dependencies.md) · [在 RViz 查看模型](docs/setup.md#rviz-模型预览) · [常见问题](docs/setup.md#常见问题)
+- [依赖、测试和第三方源码](docs/dependencies.md)
+- [在 RViz 查看模型](docs/setup.md#rviz-模型预览)
+- [常见问题](docs/setup.md#常见问题)
 
-## 致谢
+## 7. 致谢
 
 我参考了 Edouard Renard 的《[ROS 2 from Scratch](https://github.com/PacktPublishing/ROS-2-from-Scratch/tree/main/ch13/my_robot_description/urdf)》第 13 章来搭建 URDF 和 Gazebo 模型，再按这台车的尺寸调整了轮轴和雷达的位置。[配套代码的 MIT 许可](ros2_ws/src/firos_description/LICENSE.Packt.txt)
