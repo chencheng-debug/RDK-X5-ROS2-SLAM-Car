@@ -1,6 +1,6 @@
 # FirosBot 物料清单 · Bill of Materials
 
-[项目首页 / Home](README.md) · [接线表 / Wiring](hardware/README.md) · [尺寸与标定 / Calibration](mechanical/README.md)
+[项目首页 / Home](README.md) · [接线表 / Wiring](hardware/wiring.md) · [尺寸与标定 / Calibration](hardware/calibration.md)
 
 ## 单车核心物料 · Core parts for one robot
 
@@ -41,8 +41,8 @@ The reference track width is 128 mm. If you change the chassis, update wheel geo
 | --- | --- | --- |
 | HC-04 | 实车为双模。替换模块支持 SPP 或 BLE 任一种即可，需支持串口透传，UART8 为 9600 8N1。 | Match the Android transport and UART settings. For BLE, check the [GATT service and characteristics](android_app/app/src/main/java/com/slamcar/btremote/link). |
 | USB to TTL | 连接 X5 USB 与 STM32 UART7，115200 8N1。芯片和逻辑电平待核对。 | This adapter connects the MCU to the X5. Check the logic levels before selecting an adapter. |
-| [YDLIDAR X2](hardware/README.md#ydlidar-x2) | X5 的 UART1 接收扫描，PWM6 控制雷达电机。 | The lidar connects directly to the X5 header. It does not need a second USB to TTL adapter. |
-| [LPMS-BE2 DK232](hardware/README.md#lpms-be2-dk232) | USART6，115200。固件按 92 字节载荷布局解码。 | A different IMU or output format may require changes to the [frame parser](stm32_firmware/USER/APP/imu/imu.c). |
+| [YDLIDAR X2](hardware/wiring.md#ydlidar-x2) | X5 的 UART1 接收扫描，PWM6 控制雷达电机。 | The lidar connects directly to the X5 header. It does not need a second USB to TTL adapter. |
+| [LPMS-BE2 DK232](hardware/wiring.md#lpms-be2-dk232) | USART6，115200。固件按 92 字节载荷布局解码。 | A different IMU or output format may require changes to the [frame parser](stm32_firmware/USER/APP/imu/imu.c). |
 
 ## 待确认物料 · Details still needed
 

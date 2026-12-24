@@ -30,7 +30,7 @@
 #define ODOM_RX_BUF_SIZE  128U
 #define ODOM_LINE_SIZE    32U
 
-/* 保存命令的重传：发 3 次，间隔 100ms，三次用同一个 seq 供上位机去重。 */
+/* 保存请求发 3 次，间隔 100 ms，沿用同一序号 */
 #define ODOM_SAVE_RETRY_MS  100U
 #define ODOM_SAVE_REPEAT    3U
 
@@ -43,9 +43,7 @@ static uint8_t   s_mode;        /* 期望的建图模式，每帧 O 广播 */
 static uint32_t  s_cmd_seq;     /* M 帧的序号，每个新命令加一 */
 
 /*
- * 保存帧预先拼好放在这里，重传时原样再发一遍。
- * 不能每次重传重新拼——那样 seq 会变，上位机就认不出是重复命令，
- * 会把地图连写三次。
+ * 同一次请求复用整帧。X5 根据当前保存状态和最近成功时间处理重传。
  */
 static char     s_save_line[24];
 static uint32_t s_save_len;
@@ -142,7 +140,7 @@ void Odom_RequestSave(void)
     return;
   }
 
-  /* seq 在**拼帧时**加一，重传复用同一串字节，上位机才能按 seq 去重 */
+  /* 每个新请求分配一次序号，重传不递增。 */
   s_save_len = (uint32_t)line_len;
   s_cmd_seq++;
 

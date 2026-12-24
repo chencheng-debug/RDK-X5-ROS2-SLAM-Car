@@ -2,7 +2,7 @@
 
 [物料清单（BOM）与底盘采购链接 / Parts and sourcing](../BOM.md)
 
-本页按实车选型、固件、X5 配置和[原接线记录](../stm32_firmware/接线.txt)整理。可直接查看 [YDLIDAR X2 接线与调速](#ydlidar-x2)和 [LPMS-BE2 DK232 数据格式与诊断](#lpms-be2-dk232)。
+[原接线记录](../stm32_firmware/接线.txt) · [YDLIDAR X2 接线与调速](#ydlidar-x2) · [LPMS-BE2 DK232 数据格式与诊断](#lpms-be2-dk232)。
 
 ## 控制与传感器
 
@@ -49,7 +49,7 @@ STM32 引脚以 MCU 视角标注。接线时 TX 接对端 RX，RX 接对端 TX�
 
 项目沿用 [YDLIDAR ROS 2 驱动](../docs/dependencies.md)，为驱动参数声明补充默认值。[X2 配置](../ros2_ws/src/firos_lidar_bridge/config/ydlidar_x2_gpio.yaml)启用单通道模式并关闭 DTR 电机控制。[X5 的 PWM 节点](../ros2_ws/src/firos_lidar_bridge/firos_lidar_bridge/ydlidar_motor_pwm.py)通过 Linux sysfs 控制电机，正常退出时将占空比清零并关闭输出。
 
-开始建图后，在已加载 ROS 2 工作空间的 X5 终端执行 `ros2 topic hz /scan`。配置目标为 8 Hz，原车记录约为 7.8 Hz。电机采用固定占空比开环控制，换装后应重新测量。按 Ctrl+C 结束频率检查。
+开始建图后，在已加载 ROS 2 工作空间的 X5 终端执行 `ros2 topic hz /scan`。配置目标为 8 Hz，这台车实测约为 7.8 Hz。电机采用固定占空比开环控制，换装后应重新测量。按 Ctrl+C 结束频率检查。
 
 若建图进程已异常退出而电机仍在转，可运行 `ros2 run firos_lidar_bridge ydlidar_motor_stop`。
 
@@ -73,6 +73,8 @@ ros2 topic echo /odom --once
 ros2 topic echo /diagnostics --once
 ```
 
-诊断项 `used_imu` 表示当前里程计是否使用 IMU。运动中，轮速和陀螺仪推算的角速度之差经过滤波后，绝对值超过默认阈值 0.50 rad/s 时，`slip_active` 标记疑似打滑。此时节点增大里程计协方差，提示下游使用者降低对该估计的信任。
+`used_imu` 表示里程计是否使用 IMU。静置约 3 秒，检查 `gyro_bias_ready` 是否变为 True。行驶中，轮差和陀螺仪给出的角速度之差经滤波后超过 0.50 rad/s 时，`slip_active` 会提示疑似打滑，里程计协方差随之增大。
 
-[上电与部署检查](../docs/setup.md) · [底盘尺寸与标定](../mechanical/README.md)
+只有角速度偏差持续满足条件，节点才会缩小估计位移。看 `distance_scale` 可以区分“检测到打滑”和“实际做了补偿”。阈值和对照测试见[实车里程计校准](../docs/setup.md#实车里程计校准与检查)。
+
+[上电与部署检查](../docs/setup.md) · [底盘尺寸与标定](calibration.md)
