@@ -85,7 +85,17 @@ ros2 run tf2_ros tf2_echo odom base_link
 
 预期 TF 链为 `map → odom → base_link → lidar_link`。实车由串口桥提供动态里程计，不要同时开启静态 odom。单独调试雷达时，可在桥接建图进程未运行且小车静止的前提下使用 `ros2 launch firos_lidar_bridge lidar_slam.launch.py publish_static_odom:=true`。
 
+实车建图以驱动轮轴中点为参考点。轮轴距车尾 25 mm，雷达中心距车尾 55 mm，因此 `lidar_mount_tf` 的 X 为 +0.030 m。独立预览模型的 `base_link` 位于车身中心，车长 144 mm 时雷达的 X 为 −0.017 m。两者描述同一安装位置，建图时只让一个节点发布 `base_link → lidar_link`。
+
 预览服务监听所有网络接口的 8080 端口，没有登录验证。只在可信局域网中运行，不要映射到公网。预览目录固定为 `~/firos_ws/radar`，地图默认保存到 `~/firos_ws/maps`，即使源码目录另有名称也一样。
+
+### 实车里程计校准与检查
+
+启动串口桥并收到有效遥测后，先把小车静置约 3 秒。查看 `/diagnostics` 中的 `used_imu`、`stationary` 和 `gyro_bias_ready`。三者都为 True 时，桥接节点已用连续 2 秒的静止数据估计陀螺 Z 轴零偏，并保持静止航向。起步后 `stationary` 应变为 False。原始 `/imu/data_raw` 保持不变。若 IMU 失效，航向暂由轮差估计，恢复后重新校准。
+
+在地面标出 1 米，低速直行后倒回起点。`/odom` 的 `twist.twist.linear.x` 前进为正，倒车为负。分别记录里程计与地图中的起终点，也检查原地转一圈后轴心的位移。可用 `ros2 run tf2_ros tf2_echo map base_link` 查看经雷达修正的位姿。SLAM Toolbox 通过 `map → odom` 修正地图位姿，局部 `/odom` 保持连续。
+
+若轮差与 IMU 的角速度持续不符，查看 `slip_active`、`reduced_frames` 和 `distance_scale`。默认持续 0.12 秒后最多减少该帧 75% 的估计位移，不改变电机控制。两轮同速空转无法靠角速度差识别。若正常转弯时频繁触发，先检查轮距、IMU 方向和时延，可将 [mcu_uart.yaml](../ros2_ws/src/firos_mcu_bridge/config/mcu_uart.yaml) 的 `slip_max_reduction` 设为 0.0 进行对照。更改参数后重新构建对应包并重启节点。
 
 ## 4. Android 控制端
 

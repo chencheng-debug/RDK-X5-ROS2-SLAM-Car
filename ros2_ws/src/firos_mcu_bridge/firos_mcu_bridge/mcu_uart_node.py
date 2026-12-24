@@ -116,6 +116,15 @@ class McuUartNode(Node):
             imu_yaw_correction_gain=self._imu_yaw_correction_gain,
             slip_threshold_rad_s=self._slip_threshold_rad_s,
             slip_filter_alpha=self._slip_filter_alpha,
+            stationary_window_s=self.declare_parameter(
+                'stationary_window_s', 2.0).value,
+            stationary_rate_limit_rad_s=self.declare_parameter(
+                'stationary_rate_limit_rad_s', 0.02).value,
+            stationary_yaw_span_rad=self.declare_parameter(
+                'stationary_yaw_span_rad', 0.01).value,
+            slip_confirm_s=self.declare_parameter('slip_confirm_s', 0.12).value,
+            slip_max_reduction=self.declare_parameter(
+                'slip_max_reduction', 0.75).value,
         )
         ticks_per_meter = (
             counts_per_wheel_rev / (2.0 * math.pi * wheel_radius_m)
@@ -169,6 +178,7 @@ class McuUartNode(Node):
         self._time_resets = 0
         self._encoder_resets = 0
         self._slip_frames = 0
+        self._reduced_frames = 0
         self._last_frame_monotonic = 0.0
         self._last_telemetry: McuTelemetry | None = None
         self._last_odometry = None
@@ -358,7 +368,9 @@ class McuUartNode(Node):
                     f'omega_wheel={sample.wheel_angular_velocity:+.3f}rad/s '
                     f'omega_imu={sample.imu_angular_velocity:+.3f}rad/s '
                     f'residual={sample.angular_velocity_residual:+.3f}rad/s '
-                    f'slip={sample.slip_detected} used_imu={sample.used_imu}'
+                    f'slip={sample.slip_detected} used_imu={sample.used_imu} '
+                    f'still={sample.stationary} bias={sample.gyro_bias_rad_s:+.5f} '
+                    f'scale={sample.distance_scale:.3f}'
                 )
 
     def _process_telemetry(self, telemetry: McuTelemetry, stamp) -> None:
@@ -368,9 +380,15 @@ class McuUartNode(Node):
             sequence_delta = (
                 telemetry.seq - self._previous_seq
             ) & 0xFFFFFFFF
-            if sequence_delta == 0:
+            if sequence_delta == 0 and telemetry.mcu_tick_ms == self._previous_tick_ms:
                 self._duplicate_frames += 1
-            elif sequence_delta > 1:
+                return
+            if sequence_delta >= 2**31:
+                # A restarted MCU must not inject a huge loss count or yaw step.
+                self._time_resets += 1
+                self._reset_motion_baseline(telemetry)
+                return
+            if sequence_delta > 1:
                 self._lost_frames += sequence_delta - 1
 
         if (
@@ -389,7 +407,7 @@ class McuUartNode(Node):
             or delta_t_ms > self._frame_timeout_ms
         ):
             self._time_resets += 1
-            self._set_motion_baseline(telemetry)
+            self._reset_motion_baseline(telemetry)
             return
 
         left_delta = self._signed_count_delta(
@@ -402,11 +420,13 @@ class McuUartNode(Node):
         )
         if (
             not telemetry.encoders_valid
+            or (self._last_telemetry is not None
+                and not self._last_telemetry.encoders_valid)
             or abs(left_delta) > self._max_encoder_delta_per_frame
             or abs(right_delta) > self._max_encoder_delta_per_frame
         ):
             self._encoder_resets += 1
-            self._set_motion_baseline(telemetry)
+            self._reset_motion_baseline(telemetry)
             return
 
         dt_s = delta_t_ms / 1000.0
@@ -424,8 +444,15 @@ class McuUartNode(Node):
         )
         if odometry.slip_detected:
             self._slip_frames += 1
+        if odometry.distance_scale < 1.0:
+            self._reduced_frames += 1
         self._last_odometry = odometry
         self._publish_odometry(odometry, stamp)
+        self._set_motion_baseline(telemetry)
+
+    def _reset_motion_baseline(self, telemetry: McuTelemetry) -> None:
+        self._odometry.reset_tracking()
+        self._last_odometry = None
         self._set_motion_baseline(telemetry)
 
     def _set_motion_baseline(self, telemetry: McuTelemetry) -> None:
@@ -482,7 +509,7 @@ class McuUartNode(Node):
         message.pose.covariance[21] = 1.0e6
         message.pose.covariance[28] = 1.0e6
         message.pose.covariance[35] = yaw_variance
-        message.twist.covariance[0] = 0.01
+        message.twist.covariance[0] = 0.10 if odometry.slip_detected else 0.01
         message.twist.covariance[7] = 1.0e6
         message.twist.covariance[14] = 1.0e6
         message.twist.covariance[21] = 1.0e6
@@ -573,6 +600,7 @@ class McuUartNode(Node):
             'time_resets': str(self._time_resets),
             'encoder_resets': str(self._encoder_resets),
             'slip_frames': str(self._slip_frames),
+            'reduced_frames': str(self._reduced_frames),
             'last_frame_age_ms': (
                 f'{age_ms:.1f}' if age_ms is not None else 'none'
             ),
@@ -616,6 +644,11 @@ class McuUartNode(Node):
                 ),
                 'slip_active': str(sample.slip_detected),
                 'used_imu': str(sample.used_imu),
+                'stationary': str(sample.stationary),
+                'gyro_bias_ready': str(sample.bias_ready),
+                'gyro_bias_rad_s': f'{sample.gyro_bias_rad_s:.6f}',
+                'distance_scale': f'{sample.distance_scale:.3f}',
+                'linear_velocity_m_s': f'{sample.linear_velocity:.4f}',
             })
 
         status.values = [

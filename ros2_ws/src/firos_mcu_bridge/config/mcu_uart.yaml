@@ -19,8 +19,15 @@ mcu_uart_node:
     publish_tf: true
     use_mcu_yaw_for_odom: true
     imu_yaw_correction_gain: 0.20
+    # 双轮无计数且 IMU 平稳时，估计陀螺 Z 轴残余零偏。
+    stationary_window_s: 2.0
+    stationary_rate_limit_rad_s: 0.02
+    stationary_yaw_span_rad: 0.01
     slip_threshold_rad_s: 0.50
     slip_filter_alpha: 0.25
+    # 仅持续不一致时减少平移量。设为 0.0 可关闭位移衰减。
+    slip_confirm_s: 0.12
+    slip_max_reduction: 0.75
 
     log_every_n_frames: 50
     status_publish_period_s: 1.0

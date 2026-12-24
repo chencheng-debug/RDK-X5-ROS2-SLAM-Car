@@ -166,5 +166,117 @@ class OdometryTest(unittest.TestCase):
         self.assertTrue(sample.slip_detected)
 
 
+class FusionTest(unittest.TestCase):
+
+    def setUp(self):
+        self.odom = DifferentialOdometry(1040, 0.024, 0.128, True)
+        self.tick = math.tau * 0.024 / 1040
+
+    def step(self, l, r, yaw=0.0, rate=0.0, valid=True, dt=0.02):
+        return self.odom.update(l, r, dt, yaw, rate, valid)
+
+    def test_forward_reverse_roundtrip(self):
+        for _ in range(100):
+            s = self.step(12, 12)
+        self.assertAlmostEqual(s.x, 1200 * self.tick)
+        for _ in range(100):
+            s = self.step(-12, -12)
+        self.assertLess(s.linear_velocity, 0)
+        self.assertAlmostEqual(s.x, 0.0)
+
+    def test_stationary_hold_bias_and_departure(self):
+        for i in range(100):
+            s = self.step(0, 0, 0.00002 * i, 0.007)
+        self.assertTrue(s.stationary and s.bias_ready)
+        self.assertAlmostEqual(s.gyro_bias_rad_s, 0.007)
+        anchor = s.yaw
+        for i in range(100, 500):
+            s = self.step(0, 0, 0.00002 * i, 0.007)
+        self.assertEqual(s.yaw, anchor)
+        self.assertEqual(s.angular_velocity, 0)
+        s = self.step(-10, -10, 0.00002 * 499, 0.007)
+        self.assertFalse(s.stationary)
+        self.assertAlmostEqual(s.angular_velocity, 0)
+        self.assertAlmostEqual(s.yaw, anchor)
+        self.assertLess(s.linear_velocity, 0)
+
+    def test_turning_with_no_ticks_and_yaw_drift_guard(self):
+        for i in range(250):
+            s = self.step(0, 0, i * 0.0003, 0.015)
+        self.assertFalse(s.bias_ready)
+        self.assertGreater(s.yaw, 0.07)
+        for _ in range(110):
+            s = self.step(0, 0, 0.075, 0.1)
+        self.assertFalse(s.bias_ready)
+
+    def test_motion_and_gaps_interrupt_calibration(self):
+        for _ in range(80):
+            self.step(0, 0)
+        self.step(1, 1)
+        for _ in range(80):
+            self.step(0, 0)
+        self.step(0, 0, dt=0.2)
+        for _ in range(80):
+            s = self.step(0, 0)
+        self.assertFalse(s.bias_ready)
+
+    def test_spin_and_real_arc_preserved(self):
+        for l, r in [(-20, 20), (0, 20), (-18, 20), (-18, -30)]:
+            rate = (r - l) * self.tick / 0.128 / 0.02
+            for i in range(50):
+                s = self.step(l, r, self.odom.yaw + rate * 0.02, rate)
+                self.assertEqual(s.distance_scale, 1)
+                self.assertAlmostEqual(s.linear_velocity,
+                                       (l + r) * self.tick / 0.04)
+                if l == -r:
+                    self.assertAlmostEqual(math.hypot(s.x, s.y), 0)
+
+    def test_transient_and_persistent_slip(self):
+        for _ in range(4):
+            s = self.step(0, 40)
+            self.assertEqual(s.distance_scale, 1)
+        self.assertEqual(self.step(10, 10).distance_scale, 1)
+        for _ in range(15):
+            s = self.step(0, -40)
+        self.assertTrue(s.slip_detected)
+        self.assertAlmostEqual(s.distance_scale, 0.25)
+        self.assertLess(s.linear_velocity, 0)
+        self.assertEqual(self.step(-10, -10).distance_scale, 1)
+
+    def test_direction_change_needs_new_confirmation(self):
+        for _ in range(10):
+            s = self.step(0, 20)
+        self.assertLess(s.distance_scale, 1.0)
+        s = self.step(0, -160)
+        self.assertEqual(s.distance_scale, 1.0)
+
+    def test_no_reduction_if_disabled(self):
+        self.odom = DifferentialOdometry(1040, 0.024, 0.128, True,
+                                         slip_max_reduction=0.0)
+        for _ in range(20):
+            s = self.step(0, 30)
+        self.assertTrue(s.slip_detected)
+        self.assertEqual(s.distance_scale, 1)
+
+    def test_imu_loss_fallback_reanchor_and_reset(self):
+        for _ in range(120):
+            s = self.step(0, 0, 1.0, 0.005)
+        self.assertTrue(s.bias_ready)
+        s = self.step(-20, 20, valid=False)
+        self.assertFalse(s.used_imu or s.bias_ready or s.stationary)
+        self.assertGreater(s.yaw, 0)
+        s2 = self.step(10, 10, -2.8)
+        self.assertAlmostEqual(s2.yaw, s.yaw)
+        self.odom.reset_tracking()
+        s3 = self.step(0, 0, 2.8)
+        self.assertEqual((s2.x, s2.y, s2.yaw), (s3.x, s3.y, s3.yaw))
+
+    def test_reject_bad_limits(self):
+        for values in (dict(slip_confirm_s=0), dict(slip_max_reduction=1.01),
+                       dict(stationary_window_s=-1), dict(stationary_yaw_span_rad=0)):
+            with self.assertRaises(ValueError):
+                DifferentialOdometry(1040, 0.024, 0.128, True, **values)
+
+
 if __name__ == '__main__':
     unittest.main()

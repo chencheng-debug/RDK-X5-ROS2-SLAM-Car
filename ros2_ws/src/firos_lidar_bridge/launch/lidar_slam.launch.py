@@ -61,7 +61,8 @@ def generate_launch_description():
         package='tf2_ros',
         executable='static_transform_publisher',
         name='lidar_mount_tf',
-        arguments=['0', '0', '0', '0', '0', '0', 'base_link', 'lidar_link'],
+        # 实车里程计以轮轴中点为原点。雷达距车尾 55 mm，轮轴距车尾 25 mm。
+        arguments=['0.030', '0', '0', '0', '0', '0', 'base_link', 'lidar_link'],
     )
 
     slam = IncludeLaunchDescription(

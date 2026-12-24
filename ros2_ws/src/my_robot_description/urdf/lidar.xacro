@@ -24,11 +24,11 @@
                                 o_xyz="0 0 0" o_rpy="0 0 0" />
     </link>
 
-    <!-- 雷达中心相对车身中心的位置。X、Y 控制前后和左右偏移，Z 取两个半高之和，使底面贴住车顶。 -->
+    <!-- 模型以车身中心为原点。雷达位于中线上，距车尾 55 mm，底面贴住车顶。 -->
     <joint name="lidar_joint" type="fixed">
         <parent link="base_link"/>
         <child link="lidar_link"/>
-        <origin xyz="0 0 ${base_height / 2.0 + lidar_height / 2.0}" rpy="0 0 0"/>
+        <origin xyz="${0.055 - base_length / 2.0} 0 ${base_height / 2.0 + lidar_height / 2.0}" rpy="0 0 0"/>
     </joint>
 
     <!-- Gazebo 里的 2D 激光雷达，输出到 /scan -->
