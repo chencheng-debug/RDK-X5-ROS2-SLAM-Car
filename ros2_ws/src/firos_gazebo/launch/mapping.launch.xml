@@ -1,11 +1,11 @@
 <launch>
     <!-- 手动遥控建图：仿真底座 + slam_toolbox。
          车自己遥控，无避障。建完用 map_saver_cli 存图。 -->
-    <include file="$(find-pkg-share my_robot_bringup)/launch/my_robot_gazebo_launch.xml" />
+    <include file="$(find-pkg-share firos_gazebo)/launch/simulation.launch.xml" />
 
     <!-- 官方 launch 才会自动 configure + activate -->
     <include file="$(find-pkg-share slam_toolbox)/launch/online_async_launch.py">
-        <arg name="slam_params_file" value="$(find-pkg-share my_robot_bringup)/config/slam_toolbox.yaml" />
+        <arg name="slam_params_file" value="$(find-pkg-share firos_gazebo)/config/slam_toolbox.yaml" />
         <arg name="use_sim_time" value="true" />
     </include>
 </launch>

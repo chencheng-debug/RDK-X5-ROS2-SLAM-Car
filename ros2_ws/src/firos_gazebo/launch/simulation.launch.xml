@@ -3,10 +3,10 @@
          只把车放进仿真，不含建图/定位/导航，被其它 launch include。 -->
 
     <let name="urdf_path"
-        value="$(find-pkg-share my_robot_description)/urdf/my_robot.urdf.xacro" />
+        value="$(find-pkg-share firos_description)/urdf/firosbot.urdf.xacro" />
 
     <let name="rviz_config_path"
-        value="$(find-pkg-share my_robot_description)/rviz/urdf_config.rviz" />
+        value="$(find-pkg-share firos_description)/rviz/urdf_config.rviz" />
 
     <!-- 解析 xacro，发布 /robot_description 和关节 TF -->
     <node pkg="robot_state_publisher" exec="robot_state_publisher">
@@ -17,7 +17,7 @@
 
     <!-- 启动 Gazebo 并加载场景；-r 表示立即开始仿真 -->
     <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
-        <arg name="gz_args" value="$(find-pkg-share my_robot_bringup)/worlds/test_world2_2.sdf -r" />
+        <arg name="gz_args" value="$(find-pkg-share firos_gazebo)/worlds/test_world2_2.sdf -r" />
         <!-- <arg name="gz_args" value="empty.sdf -r" /> -->
     </include>
 
@@ -27,20 +27,20 @@
     <!-- 基础话题：clock / joint_states / cmd_vel / odometry / tf -->
     <node pkg="ros_gz_bridge" exec="parameter_bridge">
         <param name="config_file"
-            value="$(find-pkg-share my_robot_bringup)/config/gazebo_bridge.yaml" />
+            value="$(find-pkg-share firos_gazebo)/config/gazebo_bridge.yaml" />
     </node>
 
     <!-- gz 不认 gz_frame_id，frame_id 会变成实体路径，
          所以传感器单独桥接，用 override_frame_id 改回正确坐标系 -->
     <node pkg="ros_gz_bridge" exec="parameter_bridge">
         <param name="config_file"
-            value="$(find-pkg-share my_robot_bringup)/config/gazebo_bridge_scan.yaml" />
+            value="$(find-pkg-share firos_gazebo)/config/gazebo_bridge_scan.yaml" />
         <param name="override_frame_id" value="lidar_link" />
     </node>
 
     <node pkg="ros_gz_bridge" exec="parameter_bridge">
         <param name="config_file"
-            value="$(find-pkg-share my_robot_bringup)/config/gazebo_bridge_camera.yaml" />
+            value="$(find-pkg-share firos_gazebo)/config/gazebo_bridge_camera.yaml" />
         <param name="override_frame_id" value="camera_link_optical" />
     </node>
 

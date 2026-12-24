@@ -55,5 +55,5 @@ __pycache__/
 /ros2_ws/radar/
 /ros2_ws/maps/
 /ros2_ws/vendor/
-/ros2_ws/src/my_robot_bringup/maps/*
-!/ros2_ws/src/my_robot_bringup/maps/README.md
+/ros2_ws/src/firos_gazebo/maps/*
+!/ros2_ws/src/firos_gazebo/maps/README.md

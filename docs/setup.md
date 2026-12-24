@@ -12,7 +12,7 @@
 | X2 → X5 | TX 接物理 10 脚 UART1 RX，设备 `/dev/ttyS1` | 115200，单通道 |
 | X5 → X2 电机控制 | 物理 32 脚 PWM6 接 M-C | 10 kHz，默认占空比 38% |
 
-按模块规格核对供电、电平与引脚复用。串口 TX 接对端 RX，RX 接对端 TX，所有通信设备共地。电机与编码器引脚见[接线表](../stm32_firmware/接线.txt)。上电前架空驱动轮，准备独立的断电手段；首次下地前验证方向、急停和断连停车。
+按模块规格核对供电、电平与引脚复用。串口 TX 接对端 RX，RX 接对端 TX，所有通信设备共地。电机与编码器引脚见[接线表](../hardware/wiring.md#电机与编码器)。上电前架空驱动轮，准备独立的断电手段；首次下地前验证方向、急停和断连停车。
 
 ## 2. STM32F427 固件
 
@@ -108,7 +108,7 @@ cd android_app
 
 将 `app/build/outputs/apk/debug/app-debug.apk` 安装到 Android 8.0 或更高版本的测试手机。按系统提示授权附近设备，旧版 Android 扫描可能还需定位权限。经典蓝牙模块使用 SPP，BLE 模块使用相应 GATT 通道。手机界面嵌入 WebView，单独打开 HTML 时无法使用 Android 原生蓝牙桥。
 
-如果 Windows 下测试报 `ClassNotFoundException` 或构建工具停在编译器检测，请先在纯英文目录重新构建。本次使用本机 Gradle 8.9 离线验证了 Debug APK 和单元测试。发布签名请自行保管。
+如果 Windows 下测试报 `ClassNotFoundException` 或构建工具停在编译器检测，请先在纯英文目录重新构建。发布签名请自行保管。
 
 ## RViz 模型预览
 
@@ -116,12 +116,14 @@ cd android_app
 
 ```bash
 cd ros2_ws
-colcon build --symlink-install --packages-select my_robot_description
+colcon build --symlink-install --packages-select firos_description
 source install/setup.bash
-ros2 launch my_robot_description display.launch.xml
+ros2 launch firos_description display.launch.xml
 ```
 
-修改 [mobile_base.xacro](../ros2_ws/src/my_robot_description/urdf/mobile_base.xacro) 后重新启动 launch，让节点重新解析模型。若使用普通安装模式，需要先重新构建该包。Xacro 长度单位是米。只看模型时无需启动雷达、串口桥或 Gazebo。
+修改 [mobile_base.xacro](../ros2_ws/src/firos_description/urdf/mobile_base.xacro) 后重新启动 launch，让节点重新解析模型。若使用普通安装模式，需要先重新构建该包。Xacro 长度单位是米。只看模型时无需启动雷达、串口桥或 Gazebo。
+
+旧版工作空间的模型包已改名。请在新终端加载 ROS 环境，按上面的包名重新构建。Gazebo 和 Nav2 入口见[仿真启动说明](../ros2_ws/README.md#仿真)。[底盘标定表](../hardware/calibration.md)列出了实车、模型和仿真插件当前的差异。
 
 ## 常见问题
 

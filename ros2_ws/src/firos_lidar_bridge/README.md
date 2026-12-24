@@ -42,7 +42,7 @@ a forced power loss.
 ```bash
 source /opt/tros/humble/setup.bash
 cd ~/firos_ws
-colcon build --symlink-install
+colcon build --symlink-install --packages-select ydlidar_ros2_driver firos_lidar_bridge
 source install/setup.bash
 ```
 
@@ -53,10 +53,9 @@ ros2 launch firos_lidar_bridge lidar_slam.launch.py
 ```
 
 Open `http://<RDK-IP>:8080/` to view the live laser scan and occupancy map.
-The launch file writes `radar/viewer_latest.png` in the workspace and serves
-it with a small Python HTTP server on port 8080.
+The viewer writes `~/firos_ws/radar/viewer_latest.png` even if the workspace has a different name. The HTTP server listens on all interfaces without authentication. Use a trusted LAN.
 
-Save the current SLAM map from another terminal:
+For a manual export, run the following commands in another terminal. The optional PNG conversion requires Pillow. This export does not send a save confirmation to the app.
 
 ```bash
 source /opt/tros/humble/setup.bash

@@ -92,7 +92,7 @@ sends an `A` frame immediately when that state changes and repeats the latest
 state every 500 ms. Receiving repeated `mode` values in O frames does not
 generate additional immediate acknowledgements.
 
-Test without the MCU:
+To test the mapping request without the MCU, run the following command with the bridge active. It starts the physical lidar on a configured X5. For hardware-free tests, see the [unit tests](../../README.md#无硬件测试).
 
 ```bash
 ros2 topic pub --once /mcu_mode std_msgs/msg/UInt8 "{data: 1}"

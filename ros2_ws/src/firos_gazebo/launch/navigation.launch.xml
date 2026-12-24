@@ -1,13 +1,13 @@
 <launch>
     <!-- 静态地图导航：仿真底座 + Nav2（map_server + AMCL + 规划/控制）。
          地图固定不变，启动后需在 RViz 点 2D Pose Estimate 设初始位姿。 -->
-    <include file="$(find-pkg-share my_robot_bringup)/launch/my_robot_gazebo_launch.xml" />
+    <include file="$(find-pkg-share firos_gazebo)/launch/simulation.launch.xml" />
 
     <include file="$(find-pkg-share nav2_bringup)/launch/bringup_launch.py">
         <!-- 要加载的地图 -->
-        <arg name="map" value="$(find-pkg-share my_robot_bringup)/maps/my_map.yaml" />
+        <arg name="map" value="$(find-pkg-share firos_gazebo)/maps/my_map.yaml" />
         <!-- Nav2 全部参数，含速度、膨胀半径、雷达话题 -->
-        <arg name="params_file" value="$(find-pkg-share my_robot_bringup)/config/nav2_params.yaml" />
+        <arg name="params_file" value="$(find-pkg-share firos_gazebo)/config/nav2_params.yaml" />
         <arg name="use_sim_time" value="true" />
         <!-- slam=False：静态图 + AMCL -->
         <arg name="slam" value="False" />

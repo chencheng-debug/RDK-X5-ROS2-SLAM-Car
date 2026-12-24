@@ -7,8 +7,8 @@
 | [firos_mcu_bridge](src/firos_mcu_bridge) | 实车串口、轮式里程计、IMU、建图状态 | [串口参数](src/firos_mcu_bridge/config/mcu_uart.yaml) · [建图管理](src/firos_mcu_bridge/firos_mcu_bridge/mapping_manager.py) |
 | [firos_lidar_bridge](src/firos_lidar_bridge) | X2 电机 PWM、TF、SLAM、预览 | [实车 launch](src/firos_lidar_bridge/launch/lidar_slam.launch.py) · [建图参数](src/firos_lidar_bridge/config/slam_toolbox_real.yaml) |
 | [ydlidar_ros2_driver](src/ydlidar_ros2_driver) | 读取雷达并发布扫描 | [X2 实车配置](src/firos_lidar_bridge/config/ydlidar_x2_gpio.yaml) |
-| [my_robot_description](src/my_robot_description) | 在 RViz 查看 URDF 和关节 | [模型入口](src/my_robot_description/urdf/my_robot.urdf.xacro) |
-| [my_robot_bringup](src/my_robot_bringup) | Gazebo 场景和 Nav2 仿真 | [仿真启动文件](src/my_robot_bringup/launch) |
+| [firos_description](src/firos_description) | 在 RViz 查看 URDF 和关节 | [模型入口](src/firos_description/urdf/firosbot.urdf.xacro) |
+| [firos_gazebo](src/firos_gazebo) | Gazebo 场景和 Nav2 仿真 | [仿真启动文件](src/firos_gazebo/launch) |
 
 ## 实车数据流
 
@@ -31,7 +31,30 @@ source install/setup.bash
 ros2 launch firos_mcu_bridge mcu_bridge.launch.py
 ```
 
-已由手机启动建图时，无需再手动启动雷达。管理器通过 `/mcu_mode` 接收请求，通过 `/mapping_state` 发布实际状态，串口桥将结果送回 STM32。地图默认写入 `~/firos_ws/maps/`。
+已由手机启动建图时，无需再手动启动雷达。管理器通过 `/mcu_mode` 接收开始、暂停、继续和停止请求，通过 `/map_save_request` 接收保存请求，通过 `/mapping_state` 发布实际状态，串口桥将结果送回 STM32。地图默认写入 `~/firos_ws/maps/`。
+
+## 仿真
+
+仅预览模型请用 [RViz](../docs/setup.md#rviz-模型预览)。在安装好 Gazebo、ros_gz、SLAM Toolbox 和 Nav2 的 ROS 2 工作空间中，可从 `ros2_ws/` 构建仿真包。
+
+```bash
+colcon build --symlink-install --packages-select firos_description firos_gazebo
+source install/setup.bash
+ros2 launch firos_gazebo simulation.launch.xml
+```
+
+每个入口都会启动 Gazebo 和 RViz。一次只选一个，按需替换上面的文件名。
+
+| 启动文件 | 用途 |
+| --- | --- |
+| [simulation.launch.xml](src/firos_gazebo/launch/simulation.launch.xml) | 加载场景和小车 |
+| [mapping.launch.xml](src/firos_gazebo/launch/mapping.launch.xml) | 加载场景并用 SLAM Toolbox 建图 |
+| [navigation.launch.xml](src/firos_gazebo/launch/navigation.launch.xml) | 使用[自备静态地图](src/firos_gazebo/maps/README.md)和 Nav2 |
+| [slam_nav.launch.xml](src/firos_gazebo/launch/slam_nav.launch.xml) | 在仿真中同时运行建图和导航 |
+
+从旧版迁移时，`my_robot_description` 改为 `firos_description`，`my_robot_bringup` 的仿真入口移到 `firos_gazebo`。Gazebo 模型名改为 `firosbot`，直接订阅 Gazebo 话题的脚本应将 `/model/my_robot/` 更新为 `/model/firosbot/`。ROS 侧话题名与实车启动命令保持不变。
+
+仿真插件的轮距和轮径尚未按实车标定，具体数值见[尺寸对照](../hardware/calibration.md)。
 
 ## 无硬件测试
 
