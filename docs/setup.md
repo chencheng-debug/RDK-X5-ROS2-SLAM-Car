@@ -97,7 +97,11 @@ ros2 run tf2_ros tf2_echo odom base_link
 
 若轮差与 IMU 的角速度持续不符，查看 `slip_active`、`reduced_frames` 和 `distance_scale`。默认持续 0.12 秒后最多减少该帧 75% 的估计位移，不改变电机控制。两轮同速空转无法靠角速度差识别。若正常转弯时频繁触发，先检查轮距、IMU 方向和时延，可将 [mcu_uart.yaml](../ros2_ws/src/firos_mcu_bridge/config/mcu_uart.yaml) 的 `slip_max_reduction` 设为 0.0 进行对照。更改参数后重新构建对应包并重启节点。
 
-## 4. Android 控制端
+## 4. 遥控端
+
+电脑和手机任选一个。电脑按[网页遥控步骤](../README.zh.md#在电脑上运行网页遥控器)启动本地页面，通过 Web Serial 或 Web Bluetooth 连接底盘，可以跳过 Android 构建。
+
+### Android App
 
 使用 JDK 17、Android SDK 34 和 Gradle 8.9。用 Android Studio 打开 [android_app](../android_app)，或从仓库根目录运行以下命令。Windows 使用 `gradlew.bat`，首次构建需下载依赖。
 

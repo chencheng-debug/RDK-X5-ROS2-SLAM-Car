@@ -22,7 +22,7 @@ I built FirosBot around a two-wheel differential-drive chassis, a DJI RoboMaster
 
 I wrote [SlamCar](android_app/README.md) so I could drive and manage mapping from an Android phone. Once the serial bridge is running on the X5, I can pause halfway through a room and resume the same map. When I tap **Save map**, the app waits for the X5 to confirm the write before showing success.
 
-[Parts list](BOM.md) · [Wiring](hardware/wiring.md) · [Build and setup](docs/setup.md) · [X5 command reference](docs/commands.md) · [Protocol](docs/protocol.en.md) · [Dimensions](hardware/calibration.md)
+[Web controller](#run-the-controller-on-a-computer) · [Parts list](BOM.md) · [Wiring](hardware/wiring.md) · [Build and setup](docs/setup.md) · [X5 command reference](docs/commands.md) · [Protocol](docs/protocol.en.md) · [Dimensions](hardware/calibration.md)
 
 ## Hardware
 
@@ -48,7 +48,7 @@ The [BOM](BOM.md) lists the parts included in the kit, gear ratio, wheel size an
 
 ```mermaid
 flowchart TB
-    phone["Android · SlamCar"] <-->|"Bluetooth SPP / BLE"| bt["HC-04"]
+    phone["SlamCar · Android / desktop browser"] <-->|"Bluetooth SPP / BLE"| bt["HC-04"]
     bt <-->|"UART8 · 9600 baud"| mcu["STM32F427 · FreeRTOS"]
     mcu -->|"Dual PWM"| wheels["Left and right drive wheels"]
     wheels -->|"Encoder counts"| mcu
@@ -62,15 +62,35 @@ flowchart TB
     slam --> files["Map YAML and occupancy grid image"]
 ```
 
-## Try the controls without hardware
+## Run the controller on a computer
 
-Run this from the repository root. On Windows, use `py -3` if `python3` is unavailable.
+[Download the source ZIP](https://github.com/chencheng-debug/RDK-X5-ROS2-SLAM-Car/archive/refs/heads/main.zip), extract it and open a terminal in the folder containing `android_app`. The controller only needs Python 3 and a browser. You can skip Android Studio and ROS 2 on this computer.
+
+Windows PowerShell
+
+```powershell
+py -3 -m http.server 8765 --bind 127.0.0.1 --directory android_app/app/src/main/assets/app_phone
+```
+
+macOS / Linux
 
 ```bash
 python3 -m http.server 8765 --bind 127.0.0.1 --directory android_app/app/src/main/assets/app_phone
 ```
 
-Try the [joystick](http://127.0.0.1:8765/?transport=mock&connected=1) or [mapping controls](http://127.0.0.1:8765/?transport=mock&connected=1&tab=slamPage). The browser simulates device feedback. It cannot move the robot or create map files in this mode. Press Ctrl+C to stop the server.
+Leave the server running. On **the same computer**, open one of these links in desktop Chrome. Opening `index.html` directly can block the JavaScript modules.
+
+| Open | Steps |
+| --- | --- |
+| [Demo drive](http://127.0.0.1:8765/?transport=mock&connected=1) · [Demo mapping](http://127.0.0.1:8765/?transport=mock&connected=1&tab=slamPage) | No Bluetooth or robot needed. The demo simulates controls and save feedback. It writes no map files. |
+| [Bluetooth Classic SPP](http://127.0.0.1:8765/?transport=serial&baud=9600&tab=connectionPage) | Pair the HC-04 in system settings. Click **扫描 / 刷新** (Scan), select the Bluetooth serial port and click **连接** (Connect). On Windows, pick the outgoing COM port if both directions appear. |
+| [Bluetooth LE](http://127.0.0.1:8765/?transport=ble&tab=connectionPage) | Click **扫描 / 刷新** (Scan), choose the BLE device in the browser picker, then click **连接** (Connect). The module needs compatible GATT write and notification characteristics. |
+
+**Before connecting to the car**, disconnect the phone app and lift the drive wheels. Check **记录** (Log) for incoming data, then test emergency stop and link loss. When finished, stop the car, disconnect in the page and press `Ctrl+C` in the terminal.
+
+Check browser and OS support for [Web Serial](https://developer.chrome.com/blog/bluetooth-rfcomm-updates-web-serial) or [Web Bluetooth](https://developer.chrome.com/docs/capabilities/bluetooth). If you see **浏览器模拟** (simulation) or **不可用** (unavailable), check **链路日志** (connection log). The SPP link sets Web Serial to 9600. Configure the module UART separately for 9600 8N1 to match STM32 UART8.
+
+Port `8765` on the computer serves the controller. For real maps, start the X5 bridge below. Port `8080` on the X5 only shows the live scan and map.
 
 ## Map a room
 
@@ -82,7 +102,7 @@ source ~/firos_ws/install/setup.bash
 ros2 launch firos_mcu_bridge mcu_bridge.launch.py
 ```
 
-Leave this terminal running. The app starts the lidar and SLAM through the X5, so skip the separate `lidar_slam.launch.py` command. Use the [X5 command reference](docs/commands.md) in a second terminal to check gyro calibration, scan rate and save status.
+Leave this terminal running. Either controller can start the lidar and SLAM through the X5, so skip the separate `lidar_slam.launch.py` command. Use the [X5 command reference](docs/commands.md) in a second terminal to check gyro calibration, scan rate and save status.
 
 1. With the drive wheels lifted, connect over Bluetooth and verify wheel direction, emergency stop and stopping on link loss. Put the car down and leave it still for about three seconds to check gyro calibration.
 2. Tap **开始建图** (Start mapping). The X5 starts the lidar motor, driver, SLAM Toolbox and viewer in sequence. Open `http://<X5-IP>:8080/` and check that the scan and map update. The viewer has no login, so use a trusted LAN.

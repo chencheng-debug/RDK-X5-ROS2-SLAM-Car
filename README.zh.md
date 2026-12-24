@@ -22,7 +22,7 @@
 
 我给车写了一个 Android 遥控器 [SlamCar](android_app/README.md)。启动 X5 上的串口桥后，就可以拿着手机边开车边建图。走到一半可以暂停，继续时沿用刚才的地图。停稳后点“保存地图”，手机会等 X5 写完文件再显示“地图已保存”。
 
-[物料清单](BOM.md) · [接线](hardware/wiring.md) · [编译与部署](docs/setup.md) · [X5 终端命令速查](docs/commands.zh.md) · [通信协议](docs/protocol.md) · [模型与标定](hardware/calibration.md)
+[电脑网页遥控](#在电脑上运行网页遥控器) · [物料清单](BOM.md) · [接线](hardware/wiring.md) · [编译与部署](docs/setup.md) · [X5 终端命令速查](docs/commands.zh.md) · [通信协议](docs/protocol.md) · [模型与标定](hardware/calibration.md)
 
 ## 硬件清单
 
@@ -48,7 +48,7 @@
 
 ```mermaid
 flowchart TB
-    phone["Android · SlamCar"] <-->|"蓝牙 SPP / BLE"| bt["HC-04"]
+    phone["SlamCar · Android / 电脑浏览器"] <-->|"蓝牙 SPP / BLE"| bt["HC-04"]
     bt <-->|"UART8 · 9600"| mcu["STM32F427 · FreeRTOS"]
     mcu -->|"双路 PWM"| wheels["左右驱动轮"]
     wheels -->|"编码器计数"| mcu
@@ -62,19 +62,39 @@ flowchart TB
     slam --> files["YAML 与栅格图像"]
 ```
 
-## 先试试手机界面
+## 在电脑上运行网页遥控器
 
-在仓库根目录运行下面的命令。Windows 上可将 `python3` 换成 `py -3`。
+[下载源码 ZIP](https://github.com/chencheng-debug/RDK-X5-ROS2-SLAM-Car/archive/refs/heads/main.zip) 并解压。进入能看到 `android_app` 的仓库根目录，在这里打开终端。只需 Python 3 和浏览器，无需安装 Android Studio 或 ROS 2。
+
+Windows PowerShell
+
+```powershell
+py -3 -m http.server 8765 --bind 127.0.0.1 --directory android_app/app/src/main/assets/app_phone
+```
+
+macOS / Linux
 
 ```bash
 python3 -m http.server 8765 --bind 127.0.0.1 --directory android_app/app/src/main/assets/app_phone
 ```
 
-打开[驾驶页](http://127.0.0.1:8765/?transport=mock&connected=1)拖动摇杆，或在[建图页](http://127.0.0.1:8765/?transport=mock&connected=1&tab=slamPage)试一下暂停、继续和保存。浏览器只模拟设备反馈，不会连接实车或生成地图。按 Ctrl+C 关闭服务。
+保留终端，在**运行命令的电脑上**用桌面版 Chrome 打开下面任一入口。先启动服务，直接双击 `index.html` 可能无法加载脚本。
+
+| 入口 | 怎么用 |
+| --- | --- |
+| [模拟驾驶](http://127.0.0.1:8765/?transport=mock&connected=1) · [模拟建图](http://127.0.0.1:8765/?transport=mock&connected=1&tab=slamPage) | 无需蓝牙和实车。摇杆、状态和保存反馈都是模拟的，不会生成地图。 |
+| [经典蓝牙 SPP](http://127.0.0.1:8765/?transport=serial&baud=9600&tab=connectionPage) | 先在系统蓝牙设置配对 HC-04。点“扫描 / 刷新”，授权对应的蓝牙串口，再点“连接”。Windows 若列出两个 COM 口，选传出端口。 |
+| [低功耗蓝牙 BLE](http://127.0.0.1:8765/?transport=ble&tab=connectionPage) | 点“扫描 / 刷新”，在浏览器弹窗中选模块的 BLE 设备，再点“连接”。设备须支持匹配的 GATT 写入和通知特征。 |
+
+**连接实车前**先断开手机 App，架空驱动轮。连接后在“记录”页确认持续收到车端数据，再验证急停和断连停车。结束时先停车、断开网页连接，再按 `Ctrl+C` 关闭本地服务。
+
+浏览器和系统需支持对应的 [Web Serial](https://developer.chrome.com/blog/bluetooth-rfcomm-updates-web-serial) 或 [Web Bluetooth](https://developer.chrome.com/docs/capabilities/bluetooth)。连接页显示“浏览器模拟”或“不可用”时，先检查“链路日志”。[网页端排查与串口设置](android_app/README.md#电脑浏览器连接实车)
+
+电脑的 `8765` 是遥控页面。要生成真实地图，继续启动下方 X5 串口桥。X5 的 `8080` 只用于预览扫描和地图。
 
 ## 用实车建图
 
-第一次装车请先按[部署指南](docs/setup.md)接线、烧录、编译并安装 App。以下命令假设 X5 已装好 TROS Humble，工作空间在 `~/firos_ws`，串口桥还没启动。
+第一次装车请先按[部署指南](docs/setup.md)接线、烧录并编译实车包。遥控端可选 Android App 或电脑网页。以下命令假设 X5 已装好 TROS Humble，工作空间在 `~/firos_ws`，串口桥还没启动。
 
 ```bash
 source /opt/tros/humble/setup.bash
@@ -82,10 +102,10 @@ source ~/firos_ws/install/setup.bash
 ros2 launch firos_mcu_bridge mcu_bridge.launch.py
 ```
 
-让这个终端保持运行。手机开始建图后，X5 会自动启动雷达和 SLAM，无需再开一次 `lidar_slam.launch.py`。要检查 IMU 校准、扫描频率或保存状态，在第二个终端按 [X5 命令速查](docs/commands.zh.md)操作。
+让这个终端保持运行。收到开始建图指令后，X5 会自动启动雷达和 SLAM，无需再开一次 `lidar_slam.launch.py`。要检查 IMU 校准、扫描频率或保存状态，在第二个终端按 [X5 命令速查](docs/commands.zh.md)操作。
 
 1. 先架空驱动轮，连接蓝牙，检查轮向、急停和断连停车。放回地面后让小车静置约 3 秒，检查 IMU 零偏校准。
-2. 在手机上点“开始建图”。X5 会依次启动雷达电机、驱动、SLAM Toolbox 和预览服务。在可信局域网打开 `http://<X5-IP>:8080/`，确认扫描和地图都在更新。预览没有登录验证。
+2. 在遥控端点“开始建图”。X5 会依次启动雷达电机、驱动、SLAM Toolbox 和预览服务。在可信局域网打开 `http://<X5-IP>:8080/`，确认扫描和地图都在更新。预览没有登录验证。
 3. 停稳后点“保存地图”。如果只看到“已转发”，说明 STM32 收到了命令。等 X5 回传状态 `3`，再到 `~/firos_ws/maps/` 查看同名的 YAML 和栅格图像。[保存过程与状态码](docs/protocol.md#保存地图)
 
 ## 源码
