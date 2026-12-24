@@ -1,6 +1,6 @@
 # FirosBot 物料清单 · Bill of Materials
 
-[项目首页 / Home](README.md) · [接线表 / Wiring](hardware/wiring.md) · [尺寸与标定 / Calibration](hardware/calibration.md)
+[项目首页](README.zh.md) · [Home](README.md) · [接线表 / Wiring](hardware/wiring.md) · [尺寸与标定 / Calibration](hardware/calibration.md)
 
 ## 单车核心物料 · Core parts for one robot
 
@@ -54,4 +54,4 @@ The reference track width is 128 mm. If you change the chassis, update wheel geo
 
 另需一台 Android 手机用于蓝牙遥控。只体验界面时，电脑浏览器即可运行[模拟模式](android_app/README.md#不接小车体验界面)。
 
-Use an Android phone for physical control. You can also [try the interface](README.en.md#try-the-controls-without-hardware) on a computer without buying any parts.
+Use an Android phone for physical control. You can also [try the interface](README.md#try-the-controls-without-hardware) on a computer without buying any parts.

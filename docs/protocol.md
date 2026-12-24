@@ -1,6 +1,6 @@
 # 通信与建图状态
 
-[项目首页](../README.md) · [English](protocol.en.md)
+[项目首页](../README.zh.md) · [English](protocol.en.md)
 
 ## 手机 ↔ STM32
 

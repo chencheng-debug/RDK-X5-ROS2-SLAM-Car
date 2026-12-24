@@ -1,69 +1,80 @@
-# FirosBot · RDK X5 激光建图小车
+# FirosBot · ROS 2 mapping car on RDK X5
 
-简体中文 | [English](README.en.md)
+English | [简体中文](README.zh.md)
 
 [![ROS 2 Humble](https://img.shields.io/badge/ROS_2-Humble-22314E?style=flat&logo=ros&logoColor=white)](ros2_ws/README.md)
 [![RDK X5](https://img.shields.io/badge/RDK-X5-005AA7?style=flat)](docs/setup.md)
 [![STM32F427 · FreeRTOS](https://img.shields.io/badge/STM32F427-FreeRTOS-075985?style=flat&logo=stmicroelectronics&logoColor=white)](stm32_firmware/README.md)
 [![Android · Bluetooth](https://img.shields.io/badge/Android-Bluetooth-166534?style=flat&logo=android&logoColor=white)](android_app/README.md)
 
-我用一套双轮差速底盘、大疆 RoboMaster A 型开发板和地瓜机器人 RDK X5 做了这台小车。STM32 负责两侧轮速控制，X5 用 YDLIDAR X2 和 SLAM Toolbox 建二维地图。
+I built FirosBot around a two-wheel differential-drive chassis, a DJI RoboMaster Type A board and a D-Robotics RDK X5. The STM32 controls each wheel separately. The X5 builds a 2D map from YDLIDAR X2 scans and odometry using SLAM Toolbox.
 
-我给车写了一个 Android 遥控器 [SlamCar](android_app/README.md)。启动 X5 上的串口桥后，就可以拿着手机边开车边建图。走到一半可以暂停，继续时沿用刚才的地图。停稳后点“保存地图”，手机会等 X5 写完文件再显示“地图已保存”。
+<table>
+  <tr>
+    <td width="36%"><a href="docs/images/firosbot.jpg"><img src="docs/images/firosbot.jpg" alt="FirosBot with the YDLIDAR X2 above the RDK X5 and the RoboMaster Type A board" width="100%"></a></td>
+    <td width="64%"><a href="docs/images/firosbot-rviz.png"><img src="docs/images/firosbot-rviz.png" alt="RViz side view of the drive wheels, front caster and lidar" width="100%"></a></td>
+  </tr>
+  <tr>
+    <td align="center">FirosBot hardware</td>
+    <td align="center">Simplified URDF in RViz before the track width update</td>
+  </tr>
+</table>
 
-[物料清单](BOM.md) · [接线](hardware/wiring.md) · [编译与部署](docs/setup.md) · [通信协议](docs/protocol.md) · [模型与标定](hardware/calibration.md)
+I wrote [SlamCar](android_app/README.md) so I could drive and manage mapping from an Android phone. Once the serial bridge is running on the X5, I can pause halfway through a room and resume the same map. When I tap **Save map**, the app waits for the X5 to confirm the write before showing success.
 
-## 硬件清单
+[Parts list](BOM.md) · [Wiring](hardware/wiring.md) · [Build and setup](docs/setup.md) · [Protocol](docs/protocol.en.md) · [Dimensions](hardware/calibration.md)
 
-| 部件 | 这台车用的型号 | 数量 |
+## Hardware
+
+| Part | What I used | Qty |
 | --- | --- | ---: |
-| 上位机 | 地瓜机器人 RDK X5 | 1 |
-| 下位机 | 大疆 RoboMaster 开发板 A 型，STM32F427 | 1 |
-| 差速底盘 | [底盘套件](https://e.tb.cn/h.jBmDOWBFHggd2pR?tk=ekRP6q567I6)，含 TB6612、两台编码器电机、驱动轮和万向轮 | 1 套 |
-| 激光雷达 | YDLIDAR X2 | 1 |
-| IMU | 阿路比 LPMS-BE2 DK232 | 1 |
-| 蓝牙串口模块 | 汇承 HC-04，支持经典蓝牙 SPP 和 BLE | 1 |
-| 串口转换模块 | USB 转 TTL，连接 X5 和 STM32 的 UART7 | 1 |
+| Onboard computer | D-Robotics RDK X5 | 1 |
+| Chassis controller | DJI RoboMaster Development Board Type A, STM32F427 | 1 |
+| Chassis | [Differential-drive kit](https://e.tb.cn/h.jBmDOWBFHggd2pR?tk=ekRP6q567I6) with a TB6612 driver, two encoder motors, drive wheels and caster hardware | 1 kit |
+| 2D lidar | YDLIDAR X2 | 1 |
+| IMU | LPMS-BE2 DK232 | 1 |
+| Bluetooth serial module | HC-04 with Bluetooth Classic SPP and BLE | 1 |
+| Serial adapter | USB to TTL between the X5 and STM32 UART7 | 1 |
 
-底盘套件里的零件不用重复买。[BOM](BOM.md) 里列了电机减速比、轮径和替代模块的要求。电池、供电、存储和安装件还没列全。
+The [BOM](BOM.md) lists the parts included in the kit, gear ratio, wheel size and options for substitute modules. The battery, power distribution, storage and mounting hardware still need documenting.
 
-## 接线和调试
+## Wiring and calibration
 
-**雷达直接接 X5。** X2 的 TX 接排针第 10 脚，M-C 接第 32 脚。UART1 读扫描数据，PWM6 控制电机。我的这台 X2 在 10 kHz、38% 占空比下，扫描频率约为 **7.8 Hz**。换雷达后可以用 `ros2 topic hz /scan` 实测。[接线和调速](hardware/wiring.md#ydlidar-x2)
+**The X2 connects directly to the X5 header.** TX goes to pin 10 (UART1 RX) and M-C goes to pin 32 (PWM6). With a 10 kHz PWM signal at 38% duty, I measured about **7.8 Hz** on this unit. Check your own scan rate with `ros2 topic hz /scan`. [Wiring and motor control](ros2_ws/src/firos_lidar_bridge/README.md)
 
-**IMU 接 STM32。** [固件](stm32_firmware/USER/APP/imu/imu.c)用循环 DMA 接收 LPMS-BE2 的数据，把偏航角、Z 轴角速度和两轮计数一起发给 X5。[里程计](ros2_ws/src/firos_mcu_bridge/firos_mcu_bridge/odometry.py)用轮子估算行程，用陀螺仪和相对偏航角估算转向。超过 200 ms 没有有效 IMU 数据时，先用左右轮行程差算转角，恢复后重新对齐航向。[静止校准与打滑检查](docs/setup.md#实车里程计校准与检查)
+**The IMU connects to the STM32.** The [firmware](stm32_firmware/USER/APP/imu/imu.c) reads LPMS-BE2 frames via circular DMA and sends yaw, Z-axis angular velocity and wheel counts to the X5. The [odometry code](ros2_ws/src/firos_mcu_bridge/firos_mcu_bridge/odometry.py) estimates travel from the wheels and heading from the gyro and relative yaw. After 200 ms without a valid IMU sample, it estimates turns from the difference in wheel travel. It realigns heading when the IMU returns. [Gyro calibration and slip checks](docs/setup.md#实车里程计校准与检查)
 
-**手机通过蓝牙直连底盘。** 遥控不需要 Wi-Fi。换成单模串口透传模块也可以，在 App 里选 SPP 或 BLE。模块串口侧用 9600 8N1，BLE 还要匹配 GATT 服务和特征。看实时地图需要和 X5 在同一局域网。
+**The phone talks directly to the chassis over Bluetooth.** Driving works without Wi-Fi. A compatible serial module supporting either SPP or BLE is enough. Set its UART to 9600 8N1 and select the matching mode in the app. For BLE, check the GATT service and characteristics. The live map viewer needs a LAN connection to the X5.
 
 ```mermaid
 flowchart TB
-    phone["Android · SlamCar"] <-->|"蓝牙 SPP / BLE"| bt["HC-04"]
-    bt <-->|"UART8 · 9600"| mcu["STM32F427 · FreeRTOS"]
-    mcu -->|"双路 PWM"| wheels["左右驱动轮"]
-    wheels -->|"编码器计数"| mcu
+    phone["Android · SlamCar"] <-->|"Bluetooth SPP / BLE"| bt["HC-04"]
+    bt <-->|"UART8 · 9600 baud"| mcu["STM32F427 · FreeRTOS"]
+    mcu -->|"Dual PWM"| wheels["Left and right drive wheels"]
+    wheels -->|"Encoder counts"| mcu
     imu["LPMS-BE2 DK232"] -->|"USART6 · 115200"| mcu
-    mcu <-->|"UART7 ↔ USB-TTL · 115200"| bridge["RDK X5 · ROS 2 串口桥与建图管理"]
-    bridge -->|"里程计 TF"| slam["SLAM Toolbox"]
-    x2["YDLIDAR X2"] -->|"UART1"| driver["YDLIDAR ROS 2 驱动"]
-    pwm["X5 雷达电机控制"] -->|"PWM6"| x2
+    mcu <-->|"UART7 ↔ USB-TTL · 115200 baud"| bridge["RDK X5 · ROS 2 serial bridge and mapping manager"]
+    bridge -->|"Odometry TF"| slam["SLAM Toolbox"]
+    x2["YDLIDAR X2"] -->|"UART1"| driver["YDLIDAR ROS 2 driver"]
+    pwm["X5 motor control"] -->|"PWM6"| x2
     driver -->|"/scan"| slam
-    slam -->|"/map"| view["局域网预览"]
-    slam --> files["YAML 与栅格图像"]
+    slam -->|"/map"| view["LAN map viewer"]
+    slam --> files["Map YAML and occupancy grid image"]
 ```
 
-## 先试试手机界面
+## Try the controls without hardware
 
-在仓库根目录运行下面的命令。Windows 上可将 `python3` 换成 `py -3`。
+Run this from the repository root. On Windows, use `py -3` if `python3` is unavailable.
 
 ```bash
 python3 -m http.server 8765 --bind 127.0.0.1 --directory android_app/app/src/main/assets/app_phone
 ```
 
-打开[驾驶页](http://127.0.0.1:8765/?transport=mock&connected=1)拖动摇杆，或在[建图页](http://127.0.0.1:8765/?transport=mock&connected=1&tab=slamPage)试一下暂停、继续和保存。浏览器只模拟设备反馈，不会连接实车或生成地图。按 Ctrl+C 关闭服务。
+Try the [joystick](http://127.0.0.1:8765/?transport=mock&connected=1) or [mapping controls](http://127.0.0.1:8765/?transport=mock&connected=1&tab=slamPage). The browser simulates device feedback. It cannot move the robot or create map files in this mode. Press Ctrl+C to stop the server.
 
-## 用实车建图
+## Map a room
 
-第一次装车请先按[部署指南](docs/setup.md)接线、烧录、编译并安装 App。以下命令假设 X5 已装好 TROS Humble，工作空间在 `~/firos_ws`，串口桥还没启动。
+For a new build, follow the [setup guide](docs/setup.md) first. The commands below assume TROS Humble on the X5, a built workspace at `~/firos_ws` and no running serial bridge.
 
 ```bash
 source /opt/tros/humble/setup.bash
@@ -71,18 +82,22 @@ source ~/firos_ws/install/setup.bash
 ros2 launch firos_mcu_bridge mcu_bridge.launch.py
 ```
 
-1. 先架空驱动轮，连接蓝牙，检查轮向、急停和断连停车。放回地面后让小车静置约 3 秒，检查 IMU 零偏校准。
-2. 在手机上点“开始建图”。X5 会依次启动雷达电机、驱动、SLAM Toolbox 和预览服务。在可信局域网打开 `http://<X5-IP>:8080/`，确认扫描和地图都在更新。预览没有登录验证。
-3. 停稳后点“保存地图”。如果只看到“已转发”，说明 STM32 收到了命令。等 X5 回传状态 `3`，再到 `~/firos_ws/maps/` 查看同名的 YAML 和栅格图像。[保存过程与状态码](docs/protocol.md#保存地图)
+1. With the drive wheels lifted, connect over Bluetooth and verify wheel direction, emergency stop and stopping on link loss. Put the car down and leave it still for about three seconds to check gyro calibration.
+2. Tap **开始建图** (Start mapping). The X5 starts the lidar motor, driver, SLAM Toolbox and viewer in sequence. Open `http://<X5-IP>:8080/` and check that the scan and map update. The viewer has no login, so use a trusted LAN.
+3. Stop moving and tap **保存地图** (Save map). **已转发** means the STM32 received the request. Wait for state `3` from the X5, then look for a matching YAML file and grid image in `~/firos_ws/maps/`. [How saving works](docs/protocol.en.md#how-map-saving-works)
 
-## 源码
+## Source code
 
-| 目录 | 内容 |
+| Directory | Contents |
 | --- | --- |
-| [stm32_firmware](stm32_firmware/README.md) | FreeRTOS、轮速 PID、编码器、IMU 和串口通信 |
-| [ros2_ws](ros2_ws/README.md) | X5 串口桥、里程计、X2 驱动、建图管理、RViz 和 Gazebo |
-| [android_app](android_app/README.md) | Android 蓝牙连接和 WebView 控制界面 |
+| [stm32_firmware](stm32_firmware/README.md) | FreeRTOS, wheel speed PID, encoders, IMU and serial links |
+| [ros2_ws](ros2_ws/README.md) | X5 serial bridge, odometry, X2 driver, mapping manager, RViz and Gazebo |
+| [android_app](android_app/README.md) | Native Bluetooth connections and WebView controls |
 
-实车固件和 X5 都按 **24 mm 轮半径、128 mm 轮距、每转 1040 计数** 配置。模型和仿真插件的尺寸还没统一，见[参数对照表](hardware/calibration.md)。Nav2 目前只有仿真配置，实车自主导航尚未验证。
+The STM32, X5, URDF and Gazebo all use a **24 mm wheel radius and 128 mm track width**. The encoders give 1,040 counts per wheel revolution. See the [calibration table](hardware/calibration.md) if you change the chassis. Nav2 is configured for simulation. Autonomous navigation on the real car remains unverified.
 
-[依赖、测试和第三方源码](docs/dependencies.md) · [在 RViz 查看模型](docs/setup.md#rviz-模型预览) · [常见问题](docs/setup.md#常见问题)
+The [dependency notes](docs/dependencies.md), [RViz instructions](docs/setup.md#rviz-模型预览) and [troubleshooting guide](docs/setup.md#常见问题) are in Chinese.
+
+## Acknowledgements
+
+I used the [Chapter 13 example from *ROS 2 from Scratch*](https://github.com/PacktPublishing/ROS-2-from-Scratch/tree/main/ch13/my_robot_description/urdf) by Edouard Renard as a reference for the URDF and Gazebo model. I adjusted the axle and lidar positions to match this chassis. [MIT license for the example code](ros2_ws/src/firos_description/LICENSE.Packt.txt)

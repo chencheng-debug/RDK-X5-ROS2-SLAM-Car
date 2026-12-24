@@ -1,6 +1,6 @@
 # Bluetooth and serial protocol
 
-[English overview](../README.en.md) · [简体中文](protocol.md)
+[English overview](../README.md) · [简体中文](protocol.md)
 
 ## Phone to STM32
 
