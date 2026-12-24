@@ -1,5 +1,7 @@
 # RDK X5 · ROS 2 Humble
 
+[X5 终端命令速查](../docs/commands.zh.md) · [X5 command reference](../docs/commands.md) · [实车部署](../docs/setup.md)
+
 实车启动入口是 [mcu_bridge.launch.py](src/firos_mcu_bridge/launch/mcu_bridge.launch.py)。它启动串口桥和建图管理器。手机请求建图后，管理器再启动雷达、SLAM Toolbox 和网页预览。
 
 | 包 | 使用场景 | 入口 |

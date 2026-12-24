@@ -22,7 +22,7 @@ I built FirosBot around a two-wheel differential-drive chassis, a DJI RoboMaster
 
 I wrote [SlamCar](android_app/README.md) so I could drive and manage mapping from an Android phone. Once the serial bridge is running on the X5, I can pause halfway through a room and resume the same map. When I tap **Save map**, the app waits for the X5 to confirm the write before showing success.
 
-[Parts list](BOM.md) · [Wiring](hardware/wiring.md) · [Build and setup](docs/setup.md) · [Protocol](docs/protocol.en.md) · [Dimensions](hardware/calibration.md)
+[Parts list](BOM.md) · [Wiring](hardware/wiring.md) · [Build and setup](docs/setup.md) · [X5 command reference](docs/commands.md) · [Protocol](docs/protocol.en.md) · [Dimensions](hardware/calibration.md)
 
 ## Hardware
 
@@ -81,6 +81,8 @@ source /opt/tros/humble/setup.bash
 source ~/firos_ws/install/setup.bash
 ros2 launch firos_mcu_bridge mcu_bridge.launch.py
 ```
+
+Leave this terminal running. The app starts the lidar and SLAM through the X5, so skip the separate `lidar_slam.launch.py` command. Use the [X5 command reference](docs/commands.md) in a second terminal to check gyro calibration, scan rate and save status.
 
 1. With the drive wheels lifted, connect over Bluetooth and verify wheel direction, emergency stop and stopping on link loss. Put the car down and leave it still for about three seconds to check gyro calibration.
 2. Tap **开始建图** (Start mapping). The X5 starts the lidar motor, driver, SLAM Toolbox and viewer in sequence. Open `http://<X5-IP>:8080/` and check that the scan and map update. The viewer has no login, so use a trusted LAN.

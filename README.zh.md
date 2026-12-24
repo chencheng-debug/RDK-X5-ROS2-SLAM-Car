@@ -22,7 +22,7 @@
 
 我给车写了一个 Android 遥控器 [SlamCar](android_app/README.md)。启动 X5 上的串口桥后，就可以拿着手机边开车边建图。走到一半可以暂停，继续时沿用刚才的地图。停稳后点“保存地图”，手机会等 X5 写完文件再显示“地图已保存”。
 
-[物料清单](BOM.md) · [接线](hardware/wiring.md) · [编译与部署](docs/setup.md) · [通信协议](docs/protocol.md) · [模型与标定](hardware/calibration.md)
+[物料清单](BOM.md) · [接线](hardware/wiring.md) · [编译与部署](docs/setup.md) · [X5 终端命令速查](docs/commands.zh.md) · [通信协议](docs/protocol.md) · [模型与标定](hardware/calibration.md)
 
 ## 硬件清单
 
@@ -81,6 +81,8 @@ source /opt/tros/humble/setup.bash
 source ~/firos_ws/install/setup.bash
 ros2 launch firos_mcu_bridge mcu_bridge.launch.py
 ```
+
+让这个终端保持运行。手机开始建图后，X5 会自动启动雷达和 SLAM，无需再开一次 `lidar_slam.launch.py`。要检查 IMU 校准、扫描频率或保存状态，在第二个终端按 [X5 命令速查](docs/commands.zh.md)操作。
 
 1. 先架空驱动轮，连接蓝牙，检查轮向、急停和断连停车。放回地面后让小车静置约 3 秒，检查 IMU 零偏校准。
 2. 在手机上点“开始建图”。X5 会依次启动雷达电机、驱动、SLAM Toolbox 和预览服务。在可信局域网打开 `http://<X5-IP>:8080/`，确认扫描和地图都在更新。预览没有登录验证。

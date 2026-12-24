@@ -70,13 +70,13 @@ source install/setup.bash
 ros2 launch firos_mcu_bridge mcu_bridge.launch.py
 ```
 
-保留该终端，在另一个已加载相同环境的终端检查话题。先核对里程计与 IMU，然后在手机点“开始建图”并检查扫描、地图及坐标变换。
+保留该终端，在另一个已加载相同环境的终端检查话题。先核对里程计与 IMU，然后在手机点“开始建图”并检查扫描、地图及坐标变换。日常启动、诊断和手动导出地图的命令见 [X5 终端命令速查](commands.zh.md)。
 
 ```bash
 ros2 topic echo /odom --once
 ros2 topic echo /imu/data_raw --once
 ros2 topic echo /diagnostics --once
-ros2 topic echo /mapping_state --once
+ros2 topic echo /mapping_state --qos-reliability reliable --qos-durability transient_local --once
 ros2 topic hz /scan
 # 用 Ctrl+C 结束频率统计，再查看地图和 TF
 ros2 topic echo /map --once --field info
