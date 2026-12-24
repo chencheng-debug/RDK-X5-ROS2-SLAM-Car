@@ -11,6 +11,8 @@
 
 [中文首页](README.zh.md) · [Try the controls](#try-the-controls-without-hardware) · [System diagram](#system-architecture) · [Map a room](#map-a-room) · [Documentation](docs/README.en.md)
 
+**[Bill of materials (BOM)](BOM.md)** · Quantities for one robot, chassis kit contents, sourcing and compatible alternatives
+
 ## From joystick to saved map
 
 | On your phone | On the robot |
@@ -103,7 +105,7 @@ ros2 launch firos_mcu_bridge mcu_bridge.launch.py
 | YDLIDAR X2 | Target scan rate of 8 Hz, configured range of 0.12–6 m |
 | Map | 0.05 m per cell, configured update interval of 0.5 s |
 
-The STM32 and Android debug builds succeeded. All 36 Android unit tests and 25 Python tests for the serial protocol and odometry passed. See the [test instructions](docs/dependencies.md#验证命令) for reproduction steps.
+The STM32 and Android debug builds succeeded. All 36 Android unit tests and 35 Python tests for the serial protocol and odometry passed. See the [test instructions](docs/dependencies.md#验证命令) for reproduction steps.
 
 **Check the [model dimensions](mechanical/README.md) before simulation.** The Xacro model uses a 117.5 mm track width. The Gazebo plugin still uses a 450 mm track width and a 100 mm wheel radius. Before mapping, check the `base_link → lidar_link` transform against the lidar position relative to the drive axle midpoint. The repository includes Nav2 simulation settings. Autonomous navigation on the physical robot remains unverified.
 

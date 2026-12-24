@@ -1,5 +1,7 @@
 # 硬件与接线
 
+[物料清单（BOM）与底盘采购链接 / Parts and sourcing](../BOM.md)
+
 本页按实车选型、固件、X5 配置和[原接线记录](../stm32_firmware/接线.txt)整理。可直接查看 [YDLIDAR X2 接线与调速](#ydlidar-x2)和 [LPMS-BE2 DK232 数据格式与诊断](#lpms-be2-dk232)。
 
 ## 控制与传感器

@@ -13,6 +13,8 @@
 
 [English README](README.en.md) · [System diagram](README.en.md#system-architecture) · [体验模拟遥控](#先试遥控器) · [搭建实车](docs/setup.md) · [硬件接线](hardware/README.md) · [通信协议](docs/protocol.md)
 
+**[物料清单（BOM）](BOM.md)** · 单车用量、底盘采购链接、套件明细与兼容替代件
+
 ## 从手机摇杆到一张地图
 
 | 在手机上做什么 | 车上发生了什么 |
@@ -105,7 +107,7 @@ ros2 launch firos_mcu_bridge mcu_bridge.launch.py
 | 激光雷达 | X2，目标频率 8 Hz，量程配置 0.12–6 m |
 | 地图 | 0.05 m/格，配置更新周期 0.5 s |
 
-已完成 STM32 Debug 编译、Android Debug 打包、36 项 Android 单元测试和 25 项串口协议与里程计测试。可在[依赖与测试说明](docs/dependencies.md)中找到复现入口。
+已完成 STM32 Debug 编译、Android Debug 打包、36 项 Android 单元测试和 35 项串口协议与里程计测试。可在[依赖与测试说明](docs/dependencies.md)中找到复现入口。
 
 **使用仿真前请核对标定。** Xacro 轮心间距为 117.5 mm，Gazebo 插件仍使用 450 mm 轮距和 100 mm 轮半径。实车建图前，请按雷达相对轮轴中点的安装位置核对 `base_link → lidar_link` 静态变换。详见[尺寸与标定](mechanical/README.md)。仓库包含 Nav2 仿真配置，实车自主导航尚未验证。
 
