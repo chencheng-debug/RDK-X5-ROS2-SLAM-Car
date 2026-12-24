@@ -22,6 +22,21 @@
 
 [Follow a save request from the app to the map files](docs/README.en.md#how-map-saving-works) to see which messages confirm each step.
 
+## Sensor integration
+
+### YDLIDAR X2 directly on the RDK X5
+
+The X2 connects to the X5 header without a USB lidar adapter. UART1 receives scans and a [dedicated PWM node](ros2_ws/src/firos_lidar_bridge/firos_lidar_bridge/ydlidar_motor_pwm.py) drives the motor through PWM6. The [launch file](ros2_ws/src/firos_lidar_bridge/launch/lidar_slam.launch.py) starts the motor first, then the YDLIDAR ROS 2 driver and SLAM Toolbox. On normal shutdown, the node sets the duty cycle to zero and disables PWM.
+
+The [reference robot](ros2_ws/src/firos_lidar_bridge/README.md) achieved about **7.8 Hz** at 10 kHz and 38% duty. Check your own scan rate with `ros2 topic hz /scan` while mapping. The 8 Hz setting is a target, and motor speed is open-loop.
+
+### LPMS-BE2 DK232 and wheel odometry
+
+The [STM32 firmware](stm32_firmware/USER/APP/imu/imu.c) receives binary IMU frames over USART6 using circular DMA, checks their integrity and forwards yaw, Z-axis angular velocity and encoder counts to the X5. The [odometry algorithm](ros2_ws/src/firos_mcu_bridge/firos_mcu_bridge/odometry.py) estimates distance from both wheels, predicts heading from the gyro and corrects it with relative yaw.
+
+- **IMU dropout.** After more than 200 ms without valid IMU data, the STM32 clears the validity flag. The X5 estimates turns from the difference in wheel travel. When IMU data returns, the algorithm anchors it to the current heading to avoid a jump.
+- **Possible wheel slip.** When the filtered difference between wheel and gyro turn rates exceeds the configured threshold during motion, the bridge flags possible slip in `/diagnostics` and increases the covariance in `/odom`. See the [bridge settings](ros2_ws/src/firos_mcu_bridge/config/mcu_uart.yaml) and [odometry tests](ros2_ws/src/firos_mcu_bridge/test/test_odometry.py).
+
 ## Try the controls without hardware
 
 Run this command from the repository root with Python 3.
@@ -42,10 +57,12 @@ flowchart TB
     bt <-->|"UART8 · 9600 baud"| mcu["STM32F427 · FreeRTOS"]
     mcu -->|"Dual PWM"| wheels["Left and right drive wheels"]
     wheels -->|"Encoder counts"| mcu
-    imu["IMU"] -->|"USART6"| mcu
+    imu["LPMS-BE2 DK232"] -->|"USART6 · 115200"| mcu
     mcu <-->|"UART7 ↔ USB · 115200 baud"| bridge["RDK X5 · ROS 2 serial bridge and mapping manager"]
     bridge -->|"Odometry TF"| slam["SLAM Toolbox"]
-    x2["YDLIDAR X2 driver"] -->|"/scan"| slam
+    x2["YDLIDAR X2"] -->|"UART1"| driver["YDLIDAR ROS 2 driver"]
+    pwm["X5 motor control"] -->|"PWM6"| x2
+    driver -->|"/scan"| slam
     slam -->|"/map"| view["LAN map viewer"]
     slam --> files["Map YAML and occupancy grid image"]
 ```
@@ -88,6 +105,6 @@ ros2 launch firos_mcu_bridge mcu_bridge.launch.py
 
 The STM32 and Android debug builds succeeded. All 36 Android unit tests and 25 Python tests for the serial protocol and odometry passed. See the [test instructions](docs/dependencies.md#验证命令) for reproduction steps.
 
-**Check the [model dimensions](mechanical/README.md) before simulation.** The Xacro model uses a 117.5 mm track width. The Gazebo plugin still uses a 450 mm track width and a 100 mm wheel radius. The physical robot's launch file currently assumes zero lidar offset. The repository includes Nav2 simulation settings. Autonomous navigation on the physical robot remains unverified.
+**Check the [model dimensions](mechanical/README.md) before simulation.** The Xacro model uses a 117.5 mm track width. The Gazebo plugin still uses a 450 mm track width and a 100 mm wheel radius. Before mapping, check the `base_link → lidar_link` transform against the lidar position relative to the drive axle midpoint. The repository includes Nav2 simulation settings. Autonomous navigation on the physical robot remains unverified.
 
 The repository excludes signing keys, personal maps and build artifacts. See the [dependency and licensing notes](docs/dependencies.md) for third-party components. Detailed module guides are in Chinese.

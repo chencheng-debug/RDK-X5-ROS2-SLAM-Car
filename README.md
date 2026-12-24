@@ -13,6 +13,13 @@
 
 **[中文完整说明](README.zh.md) · [English README](README.en.md)**
 
+## 传感器适配 · Sensor integration
+
+| 硬件 | 实车上怎么用 | How it works |
+| --- | --- | --- |
+| [YDLIDAR X2](hardware/README.md#ydlidar-x2) | 雷达直连 RDK X5。UART1 接收扫描数据，PWM6 控制电机随建图启停。 | [Direct UART and PWM control](README.en.md#sensor-integration) on the X5. The lidar needs no USB adapter. |
+| [LPMS-BE2 DK232](hardware/README.md#lpms-be2-dk232) | STM32 解析 IMU 数据，X5 用偏航角和角速度估计航向。IMU 超时后自动切回轮式里程计。 | [IMU-assisted odometry](README.en.md#sensor-integration) falls back to wheel encoders during dropouts and realigns when data returns. |
+
 ## 从这里开始 · Quick start
 
 | 想做什么 | 中文 | English |
@@ -30,10 +37,12 @@ flowchart TB
     bt <-->|"UART8 · 9600"| mcu["STM32F427 · FreeRTOS"]
     mcu -->|"双路 PWM"| wheels["左右驱动轮"]
     wheels -->|"编码器计数"| mcu
-    imu["IMU"] -->|"USART6"| mcu
+    imu["LPMS-BE2 DK232"] -->|"USART6 · 115200"| mcu
     mcu <-->|"UART7 ↔ USB · 115200"| bridge["RDK X5 · ROS 2 串口桥与建图管理"]
     bridge -->|"里程计 TF"| slam["SLAM Toolbox"]
-    x2["YDLIDAR X2 驱动"] -->|"/scan"| slam
+    x2["YDLIDAR X2"] -->|"UART1"| driver["YDLIDAR ROS 2 驱动"]
+    pwm["X5 雷达电机控制"] -->|"PWM6"| x2
+    driver -->|"/scan"| slam
     slam -->|"/map"| view["局域网预览"]
     slam --> files["YAML 与栅格图像"]
 ```

@@ -24,6 +24,21 @@
 
 想知道“已转发”和“已保存”之间发生了什么？[沿一次保存操作读懂三端源码](docs/README.zh.md#从手机到地图文件)。
 
+## 传感器适配
+
+### YDLIDAR X2 直连 RDK X5
+
+X2 直接接到 X5 的排针，雷达无需额外的 USB 转接板。UART1 接收扫描数据，独立的 [PWM 节点](ros2_ws/src/firos_lidar_bridge/firos_lidar_bridge/ydlidar_motor_pwm.py)控制雷达电机。[建图启动文件](ros2_ws/src/firos_lidar_bridge/launch/lidar_slam.launch.py)先启动电机，再启动 YDLIDAR ROS 2 驱动和 SLAM Toolbox。正常退出时，节点将占空比清零并关闭 PWM。
+
+[实车记录](ros2_ws/src/firos_lidar_bridge/README.md)中，10 kHz、38% 占空比对应约 **7.8 Hz** 的扫描频率。换一台雷达后，可按[接线与调试说明](hardware/README.md#ydlidar-x2)核对自己的扫描频率。
+
+### LPMS-BE2 DK232 与轮式里程计
+
+[STM32 固件](stm32_firmware/USER/APP/imu/imu.c)通过 USART6 和循环 DMA 接收阿路比 IMU 的二进制帧，校验后将偏航角、Z 轴角速度和轮编码器计数传给 X5。[里程计节点](ros2_ws/src/firos_mcu_bridge/firos_mcu_bridge/odometry.py)用两轮计数估算行驶距离，用角速度预测航向，再用相对偏航角修正。
+
+- **IMU 中断时**，超过 200 ms 未收到有效数据，固件将 IMU 标为无效。X5 改用左右轮行程差估算转角。数据恢复后，算法以当前航向为基准重新对齐。
+- **轮速与 IMU 推算的角速度偏差过大时**，节点在 `/diagnostics` 中标记疑似打滑，并增大 `/odom` 的协方差。参见[数据格式与诊断方法](hardware/README.md#lpms-be2-dk232)。
+
 ## 先试遥控器
 
 没有小车也可以体验同一套操作界面。在仓库根目录运行下面的命令，只需 Python 3。
@@ -44,10 +59,12 @@ flowchart TB
     bt <-->|"UART8 · 9600"| mcu["STM32F427 · FreeRTOS"]
     mcu -->|"双路 PWM"| wheels["左右驱动轮"]
     wheels -->|"编码器计数"| mcu
-    imu["IMU"] -->|"USART6"| mcu
+    imu["LPMS-BE2 DK232"] -->|"USART6 · 115200"| mcu
     mcu <-->|"UART7 ↔ USB · 115200"| bridge["RDK X5 · ROS 2 串口桥与建图管理"]
     bridge -->|"里程计 TF"| slam["SLAM Toolbox"]
-    x2["YDLIDAR X2 驱动"] -->|"/scan"| slam
+    x2["YDLIDAR X2"] -->|"UART1"| driver["YDLIDAR ROS 2 驱动"]
+    pwm["X5 雷达电机控制"] -->|"PWM6"| x2
+    driver -->|"/scan"| slam
     slam -->|"/map"| view["局域网预览"]
     slam --> files["YAML 与栅格图像"]
 ```
@@ -90,6 +107,6 @@ ros2 launch firos_mcu_bridge mcu_bridge.launch.py
 
 已完成 STM32 Debug 编译、Android Debug 打包、36 项 Android 单元测试和 25 项串口协议与里程计测试。可在[依赖与测试说明](docs/dependencies.md)中找到复现入口。
 
-**使用仿真前请核对标定。** Xacro 轮心间距为 117.5 mm，Gazebo 插件仍使用 450 mm 轮距和 100 mm 轮半径。实车雷达静态变换当前为零偏移。详见[尺寸与标定](mechanical/README.md)。仓库包含 Nav2 仿真配置，实车自主导航尚未验证。
+**使用仿真前请核对标定。** Xacro 轮心间距为 117.5 mm，Gazebo 插件仍使用 450 mm 轮距和 100 mm 轮半径。实车建图前，请按雷达相对轮轴中点的安装位置核对 `base_link → lidar_link` 静态变换。详见[尺寸与标定](mechanical/README.md)。仓库包含 Nav2 仿真配置，实车自主导航尚未验证。
 
 签名密钥、个人地图和构建产物不随仓库分发。各组件的许可和来源见[依赖说明](docs/dependencies.md)。
