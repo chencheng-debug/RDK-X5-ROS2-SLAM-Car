@@ -30,11 +30,20 @@
 
 仿真使用 Gazebo Fortress 加载 [`test_world2_2.sdf`](ros2_ws/src/firos_gazebo/worlds/test_world2_2.sdf) 的静态副本。[准备脚本](ros2_ws/src/firos_gazebo/fortress/prepare.py)固定了场景中 27 个可移动物体。小车用编码器估算行驶距离，用 IMU 估算航向，SLAM Toolbox 结合里程计和模拟雷达扫描生成地图。
 
-| Gazebo 场景俯视图 · 每格 1 米 | SLAM Toolbox 建图 · 两次转弯 |
-| :---: | :---: |
-| [![场景中的围墙、箱体、餐桌、圆柱和小车起点](ros2_ws/src/firos_gazebo/fortress/world.svg)](ros2_ws/src/firos_gazebo/worlds/test_world2_2.sdf) | [![先右转再左转后生成的局部栅格地图](ros2_ws/src/firos_gazebo/fortress/corner.png)](ros2_ws/src/firos_gazebo/fortress/corner.png) |
+<table>
+  <tr>
+    <td width="48%" align="center" valign="middle"><a href="ros2_ws/src/firos_gazebo/fortress/gazebo.png"><img src="ros2_ws/src/firos_gazebo/fortress/gazebo.png" width="100%" alt="Gazebo 中的餐桌、圆柱和箱体"></a></td>
+    <td width="26%" align="center" valign="middle"><a href="ros2_ws/src/firos_gazebo/fortress/world.svg"><img src="ros2_ws/src/firos_gazebo/fortress/world.svg" width="100%" alt="场景俯视图，橙色箭头标出起点和朝向"></a></td>
+    <td width="26%" align="center" valign="middle"><a href="ros2_ws/src/firos_gazebo/maps/my_map.png"><img src="ros2_ws/src/firos_gazebo/maps/my_map.png" width="100%" alt="键盘驾驶小车生成的占据栅格地图"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Gazebo Fortress</strong><br><a href="ros2_ws/src/firos_gazebo/worlds/test_world2_2.sdf">test_world2_2.sdf</a></td>
+    <td align="center"><strong>场景轮廓 · 每格 1 米</strong><br><a href="ros2_ws/src/firos_gazebo/fortress/world.svg">world.svg</a></td>
+    <td align="center"><strong>建图结果 · 每格 5 厘米</strong><br><a href="ros2_ws/src/firos_gazebo/maps/my_map.yaml">YAML</a> · <a href="ros2_ws/src/firos_gazebo/maps/my_map.pgm">PGM</a> · <a href="ros2_ws/src/firos_gazebo/maps/my_map.png">PNG</a></td>
+  </tr>
+</table>
 
-左图橙色箭头标出小车起点和朝向。右图来自每圈 720 点、10 Hz 的短路线测试，只覆盖了部分场景。黑色表示障碍物，白色表示空闲区域，灰色表示尚未探明的区域。
+这次用键盘驾驶小车，模拟雷达每圈采样 720 点，频率为 10 Hz。保存的地图为 **276 × 415 格**。雷达从桌面下方扫过，图中四个小黑点对应四条桌腿。黑色表示障碍物，白色表示空闲，灰色表示未知。
 
 ## 硬件清单
 

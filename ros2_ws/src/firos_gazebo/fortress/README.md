@@ -6,9 +6,20 @@
 
 使用 [test_world2_2.sdf](../worlds/test_world2_2.sdf)。[prepare.py](prepare.py) 生成 `~/firos_sim_ws/mapping/fixed.sdf`，保留外墙、箱体、餐桌和圆柱的布局，固定 27 个可移动物体。小车从世界坐标原点出发，朝向 +X。建图时只使用传感器和里程计数据，场景俯视图仅用于对照。
 
-| 场景俯视图 · 每格 1 米 | 短路线建图 · 720 点 / 10 Hz |
-| :---: | :---: |
-| ![橙色箭头标出小车起点](world.svg) | ![右转和左转后的局部栅格](corner.png) |
+<table>
+  <tr>
+    <td width="48%" align="center" valign="middle"><a href="gazebo.png"><img src="gazebo.png" width="100%" alt="Gazebo 中的餐桌、圆柱和箱体"></a></td>
+    <td width="26%" align="center" valign="middle"><a href="world.svg"><img src="world.svg" width="100%" alt="场景俯视图，橙色箭头标出起点和朝向"></a></td>
+    <td width="26%" align="center" valign="middle"><a href="../maps/my_map.png"><img src="../maps/my_map.png" width="100%" alt="键盘驾驶小车生成的占据栅格地图"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Gazebo Fortress</strong><br><a href="../worlds/test_world2_2.sdf">test_world2_2.sdf</a></td>
+    <td align="center"><strong>场景轮廓 · 每格 1 米</strong><br><a href="world.svg">world.svg</a></td>
+    <td align="center"><strong>建图结果 · 每格 5 厘米</strong><br><a href="../maps/my_map.yaml">YAML</a> · <a href="../maps/my_map.pgm">PGM</a> · <a href="../maps/my_map.png">PNG</a></td>
+  </tr>
+</table>
+
+这次键盘建图使用每圈 720 点、10 Hz 的模拟雷达。地图为 276 × 415 格。[查看地图参数和加载说明](../maps/README.md)
 
 ## 启动与驾驶
 

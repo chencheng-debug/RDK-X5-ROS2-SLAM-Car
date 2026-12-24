@@ -30,11 +30,20 @@ I wrote [SlamCar](android_app/README.md) so I could drive and manage mapping fro
 
 I used [`test_world2_2.sdf`](ros2_ws/src/firos_gazebo/worlds/test_world2_2.sdf) in Gazebo Fortress. The [setup script](ros2_ws/src/firos_gazebo/fortress/prepare.py) fixes 27 movable objects in a copy of the scene. SLAM Toolbox builds the map from simulated lidar scans and odometry that combines wheel travel with IMU heading.
 
-| Gazebo layout · 1 m grid | SLAM Toolbox · two turns |
-| :---: | :---: |
-| [![Scene with walls, boxes, a table, a cylinder and the starting pose](ros2_ws/src/firos_gazebo/fortress/world.svg)](ros2_ws/src/firos_gazebo/worlds/test_world2_2.sdf) | [![Partial occupancy grid after a right turn and a left turn](ros2_ws/src/firos_gazebo/fortress/corner.png)](ros2_ws/src/firos_gazebo/fortress/corner.png) |
+<table>
+  <tr>
+    <td width="48%" align="center" valign="middle"><a href="ros2_ws/src/firos_gazebo/fortress/gazebo.png"><img src="ros2_ws/src/firos_gazebo/fortress/gazebo.png" width="100%" alt="Gazebo scene with the table, cylinder and rows of boxes"></a></td>
+    <td width="26%" align="center" valign="middle"><a href="ros2_ws/src/firos_gazebo/fortress/world.svg"><img src="ros2_ws/src/firos_gazebo/fortress/world.svg" width="100%" alt="Top view of the scene with the start marked in orange"></a></td>
+    <td width="26%" align="center" valign="middle"><a href="ros2_ws/src/firos_gazebo/maps/my_map.png"><img src="ros2_ws/src/firos_gazebo/maps/my_map.png" width="100%" alt="Occupancy grid from the keyboard mapping run"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Gazebo Fortress</strong><br><a href="ros2_ws/src/firos_gazebo/worlds/test_world2_2.sdf">test_world2_2.sdf</a></td>
+    <td align="center"><strong>Layout · 1 m grid</strong><br><a href="ros2_ws/src/firos_gazebo/fortress/world.svg">world.svg</a></td>
+    <td align="center"><strong>SLAM · 5 cm/cell</strong><br><a href="ros2_ws/src/firos_gazebo/maps/my_map.yaml">YAML</a> · <a href="ros2_ws/src/firos_gazebo/maps/my_map.pgm">PGM</a> · <a href="ros2_ws/src/firos_gazebo/maps/my_map.png">PNG</a></td>
+  </tr>
+</table>
 
-The orange arrow marks the start. The short test used 720 samples per scan at 10 Hz. Black cells indicate obstacles, white cells indicate free space and gray cells remain unknown. The route covered only part of the scene.
+I drove the robot with the keyboard at a lidar setting of 720 samples per scan and 10 Hz. The saved grid measures **276 × 415 cells**. The table in Gazebo appears as four small marks because the lidar scans below the tabletop. Black cells mark obstacles, white cells show free space and gray cells are unknown.
 
 ## Hardware
 
