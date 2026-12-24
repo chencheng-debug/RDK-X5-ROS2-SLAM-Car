@@ -54,7 +54,7 @@ ros2 launch firos_gazebo simulation.launch.xml
 
 从旧版迁移时，`my_robot_description` 改为 `firos_description`，`my_robot_bringup` 的仿真入口移到 `firos_gazebo`。Gazebo 模型名改为 `firosbot`，直接订阅 Gazebo 话题的脚本应将 `/model/my_robot/` 更新为 `/model/firosbot/`。ROS 侧话题名与实车启动命令保持不变。
 
-仿真插件的轮距和轮径尚未按实车标定，具体数值见[尺寸对照](../hardware/calibration.md)。
+URDF 和 Gazebo 差速插件共用 [mobile_base.xacro](src/firos_description/urdf/mobile_base.xacro) 中的轮半径（24 mm）和轮距（128 mm）。改装后还要核对 Nav2 的局部和全局轮廓，见[底盘标定](../hardware/calibration.md)。
 
 ## 无硬件测试
 

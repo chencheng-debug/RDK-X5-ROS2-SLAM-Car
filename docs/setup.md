@@ -123,7 +123,7 @@ ros2 launch firos_description display.launch.xml
 
 修改 [mobile_base.xacro](../ros2_ws/src/firos_description/urdf/mobile_base.xacro) 后重新启动 launch，让节点重新解析模型。若使用普通安装模式，需要先重新构建该包。Xacro 长度单位是米。只看模型时无需启动雷达、串口桥或 Gazebo。
 
-旧版工作空间的模型包已改名。请在新终端加载 ROS 环境，按上面的包名重新构建。Gazebo 和 Nav2 入口见[仿真启动说明](../ros2_ws/README.md#仿真)。[底盘标定表](../hardware/calibration.md)列出了实车、模型和仿真插件当前的差异。
+旧版工作空间的模型包已改名。请在新终端加载 ROS 环境，按上面的包名重新构建。Gazebo 和 Nav2 入口见[仿真启动说明](../ros2_ws/README.md#仿真)。[底盘标定表](../hardware/calibration.md)列出了轮距、轮半径和雷达安装位置的换算方法。
 
 ## 常见问题
 

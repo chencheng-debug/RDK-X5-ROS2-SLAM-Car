@@ -12,6 +12,10 @@
 
 ROS 包来自 X5 的 `firos_ws/src`。实车使用 `firos_mcu_bridge`、`firos_lidar_bridge` 与 `ydlidar_ros2_driver`。模型和仿真使用另外两个包。仓库未包含设备上的工作空间编译缓存、系统服务配置、个人地图和日志。
 
+## URDF 与 Gazebo
+
+底盘模型和差速插件参考了 Edouard Renard 的《[ROS 2 from Scratch](https://github.com/PacktPublishing/ROS-2-from-Scratch/tree/main/ch13/my_robot_description/urdf)》第 13 章。配套代码的[原始 MIT 许可](../ros2_ws/src/firos_description/LICENSE.Packt.txt)随模型包安装。FirosBot 的轮距、轮半径、驱动轮轴和雷达位置见[底盘标定表](../hardware/calibration.md)。
+
 ## 验证命令
 
 固件和安卓构建见[部署指南](setup.md)。从仓库根目录进入串口桥源码目录，以下单元测试仅需 Python 3，不依赖实车或运行中的 ROS 节点。

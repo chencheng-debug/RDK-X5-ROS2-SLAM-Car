@@ -203,7 +203,8 @@ local_costmap:
       width: 3
       height: 3
       resolution: 0.05
-      footprint: "[[0.30, 0.20], [0.30, -0.20], [-0.30, -0.20], [-0.30, 0.20]]"
+      # base_link 在车身中心，前端含仿真相机，左右覆盖轮胎外沿。
+      footprint: "[[0.082, 0.074], [0.082, -0.074], [-0.072, -0.074], [-0.072, 0.074]]"
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
@@ -241,7 +242,8 @@ global_costmap:
       publish_frequency: 1.0
       global_frame: map
       robot_base_frame: base_link
-      footprint: "[[0.30, 0.20], [0.30, -0.20], [-0.30, -0.20], [-0.30, 0.20]]"
+      # base_link 在车身中心，前端含仿真相机，左右覆盖轮胎外沿。
+      footprint: "[[0.082, 0.074], [0.082, -0.074], [-0.072, -0.074], [-0.072, 0.074]]"
       resolution: 0.05
       track_unknown_space: true
       plugins: ["static_layer", "obstacle_layer", "inflation_layer"]

@@ -13,4 +13,6 @@ install(
   DESTINATION share/${PROJECT_NAME}/
 )
 
+install(FILES LICENSE.Packt.txt DESTINATION share/${PROJECT_NAME})
+
 ament_package()
