@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="552" height="828" viewBox="0 0 552 828">
+  <title>Gazebo · test_world2_2.sdf</title>
+  <desc>Top view of the enclosure, 26 boxes, table and cylinder. The arrow marks the robot at the origin facing positive X. Grid spacing is one metre.</desc>
+  <defs>
+    <pattern id="grid" width="36" height="36" x="189" y="391" patternUnits="userSpaceOnUse">
+      <path d="M0 36V0H36" stroke="#d2e1ec" stroke-width="1.4" fill="none"/>
+    </pattern>
+  </defs>
+  <rect width="552" height="828" fill="#e5edf3"/>
+  <rect x="27" y="40" width="498" height="748" fill="#fcfdff"/>
+  <rect x="27" y="40" width="498" height="748" fill="url(#grid)" stroke="#162f48" stroke-width="6"/>
+  <!-- SDF horizontal coordinates in metres, with +Y pointing up. -->
+  <g transform="translate(189 391) scale(36)" fill="#325773" stroke="#193951" stroke-width=".024">
+    <rect x="-0.032" y="-6.010" width="1" height="1"/>
+    <rect x="0.968" y="-6.005" width="1" height="1"/>
+    <rect x="1.968" y="-5.999" width="1" height="1"/>
+    <rect x="-4.384" y="-1.512" width="1" height="1"/>
+    <rect x="-3.384" y="-1.546" width="1" height="1"/>
+    <rect x="-2.384" y="-1.546" width="1" height="1"/>
+    <rect x="-1.305" y="-1.423" width="1" height="1"/>
+    <rect x="0.948" y="6.464" width="1" height="1"/>
+    <rect x="0.974" y="5.464" width="1" height="1"/>
+    <rect x="-3.112" y="-0.546" width="1" height="1"/>
+    <rect x="-3.093" y="0.454" width="1" height="1"/>
+    <rect x="-3.108" y="1.495" width="1" height="1"/>
+    <rect x="-3.109" y="2.495" width="1" height="1"/>
+    <rect x="-3.160" y="3.495" width="1" height="1"/>
+    <rect x="-2.160" y="3.502" width="1" height="1"/>
+    <rect x="-1.160" y="3.550" width="1" height="1"/>
+    <rect x="-0.158" y="3.592" width="1" height="1"/>
+    <rect x="0.763" y="3.471" width="1" height="1"/>
+    <rect x="0.913" y="4.471" width="1" height="1"/>
+    <rect x="-1.668" y="9.844" width="1" height="1"/>
+    <rect x="-1.667" y="8.823" width="1" height="1"/>
+    <rect x="-2.091" y="7.773" width="1" height="1"/>
+    <rect x="8.113" y="4.414" width="1" height="1"/>
+    <rect x="7.123" y="4.421" width="1" height="1"/>
+    <rect x="6.149" y="4.490" width="1" height="1"/>
+    <rect x="5.038" y="4.400" width="1" height="1"/>
+    <circle cx="3.735" cy="1.291" r=".5" fill="#16857e"/>
+    <rect x="1.414" y="-2.690" width="1" height="2.35" rx=".05" fill="#c2e8e0" stroke="#16857e"/>
+    <g fill="#116e67" stroke="none">
+      <circle cx="1.552" cy="-2.477" r=".072"/><circle cx="2.275" cy="-2.477" r=".072"/>
+      <circle cx="1.552" cy="-.553" r=".072"/><circle cx="2.275" cy="-.553" r=".072"/>
+    </g>
+  </g>
+  <circle cx="189" cy="391" r="16" fill="#ffedd5"/>
+  <path d="M181 380L207 391L181 402L185 391Z" fill="#d24c13" stroke="#fff" stroke-width="1.5"/>
+  <g font-family="Arial, sans-serif" font-size="18" font-weight="bold">
+    <text x="189" y="429" text-anchor="middle" fill="#ab370d">Start</text>
+    <text x="88" y="747" text-anchor="middle" fill="#162f48">2 m</text>
+  </g>
+  <path d="M52 752v10m0-5h72m0-5v10" fill="none" stroke="#162f48" stroke-width="3"/>
+</svg>

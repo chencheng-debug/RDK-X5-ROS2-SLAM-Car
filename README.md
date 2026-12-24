@@ -24,6 +24,18 @@ I wrote [SlamCar](android_app/README.md) so I could drive and manage mapping fro
 
 [Web controller](#run-the-controller-on-a-computer) · [Parts list](BOM.md) · [Wiring](hardware/wiring.md) · [Build and setup](docs/setup.md) · [X5 command reference](docs/commands.md) · [Protocol](docs/protocol.en.md) · [Dimensions](hardware/calibration.md)
 
+## Gazebo mapping
+
+[Run the simulation](ros2_ws/src/firos_gazebo/fortress/README.md) · [Map files and notes](ros2_ws/src/firos_gazebo/maps/README.md) · [ROS 2 packages](ros2_ws/README.md)
+
+I used [`test_world2_2.sdf`](ros2_ws/src/firos_gazebo/worlds/test_world2_2.sdf) in Gazebo Fortress. The [setup script](ros2_ws/src/firos_gazebo/fortress/prepare.py) fixes 27 movable objects in a copy of the scene. SLAM Toolbox builds the map from simulated lidar scans and odometry that combines wheel travel with IMU heading.
+
+| Gazebo layout · 1 m grid | SLAM Toolbox · two turns |
+| :---: | :---: |
+| [![Scene with walls, boxes, a table, a cylinder and the starting pose](ros2_ws/src/firos_gazebo/fortress/world.svg)](ros2_ws/src/firos_gazebo/worlds/test_world2_2.sdf) | [![Partial occupancy grid after a right turn and a left turn](ros2_ws/src/firos_gazebo/fortress/corner.png)](ros2_ws/src/firos_gazebo/fortress/corner.png) |
+
+The orange arrow marks the start. The short test used 720 samples per scan at 10 Hz. Black cells indicate obstacles, white cells indicate free space and gray cells remain unknown. The route covered only part of the scene.
+
 ## Hardware
 
 | Part | What I used | Qty |

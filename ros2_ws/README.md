@@ -1,6 +1,6 @@
 # RDK X5 · ROS 2 Humble
 
-[X5 终端命令速查](../docs/commands.zh.md) · [X5 command reference](../docs/commands.md) · [实车部署](../docs/setup.md)
+[项目首页](../README.zh.md) · [X5 终端命令速查](../docs/commands.zh.md) · [X5 command reference](../docs/commands.md) · [实车部署](../docs/setup.md) · [仿真建图](#仿真)
 
 实车启动入口是 [mcu_bridge.launch.py](src/firos_mcu_bridge/launch/mcu_bridge.launch.py)。它启动串口桥和建图管理器。手机请求建图后，管理器再启动雷达、SLAM Toolbox 和网页预览。
 
@@ -36,6 +36,10 @@ ros2 launch firos_mcu_bridge mcu_bridge.launch.py
 已由手机启动建图时，无需再手动启动雷达。管理器通过 `/mcu_mode` 接收开始、暂停、继续和停止请求，通过 `/map_save_request` 接收保存请求，通过 `/mapping_state` 发布实际状态，串口桥将结果送回 STM32。地图默认写入 `~/firos_ws/maps/`。
 
 ## 仿真
+
+在 WSL2 上复现首页的建图结果，请使用 [Gazebo Fortress 键盘建图指南](src/firos_gazebo/fortress/README.md)。该入口从 [test_world2_2.sdf](src/firos_gazebo/worlds/test_world2_2.sdf) 生成静态副本，接入与 X5 共用的 IMU 融合里程计。[查看场景与地图](src/firos_gazebo/maps/README.md)
+
+### 其他 ROS 2 启动方式
 
 仅预览模型请用 [RViz](../docs/setup.md#rviz-模型预览)。在安装好 Gazebo、ros_gz、SLAM Toolbox 和 Nav2 的 ROS 2 工作空间中，可从 `ros2_ws/` 构建仿真包。
 

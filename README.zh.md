@@ -24,6 +24,18 @@
 
 [电脑网页遥控](#在电脑上运行网页遥控器) · [物料清单](BOM.md) · [接线](hardware/wiring.md) · [编译与部署](docs/setup.md) · [X5 终端命令速查](docs/commands.zh.md) · [通信协议](docs/protocol.md) · [模型与标定](hardware/calibration.md)
 
+## Gazebo 仿真建图
+
+[启动仿真与键盘控制](ros2_ws/src/firos_gazebo/fortress/README.md) · [地图与保存说明](ros2_ws/src/firos_gazebo/maps/README.md) · [ROS 2 模块](ros2_ws/README.md)
+
+仿真使用 Gazebo Fortress 加载 [`test_world2_2.sdf`](ros2_ws/src/firos_gazebo/worlds/test_world2_2.sdf) 的静态副本。[准备脚本](ros2_ws/src/firos_gazebo/fortress/prepare.py)固定了场景中 27 个可移动物体。小车用编码器估算行驶距离，用 IMU 估算航向，SLAM Toolbox 结合里程计和模拟雷达扫描生成地图。
+
+| Gazebo 场景俯视图 · 每格 1 米 | SLAM Toolbox 建图 · 两次转弯 |
+| :---: | :---: |
+| [![场景中的围墙、箱体、餐桌、圆柱和小车起点](ros2_ws/src/firos_gazebo/fortress/world.svg)](ros2_ws/src/firos_gazebo/worlds/test_world2_2.sdf) | [![先右转再左转后生成的局部栅格地图](ros2_ws/src/firos_gazebo/fortress/corner.png)](ros2_ws/src/firos_gazebo/fortress/corner.png) |
+
+左图橙色箭头标出小车起点和朝向。右图来自每圈 720 点、10 Hz 的短路线测试，只覆盖了部分场景。黑色表示障碍物，白色表示空闲区域，灰色表示尚未探明的区域。
+
 ## 硬件清单
 
 | 部件 | 这台车用的型号 | 数量 |
